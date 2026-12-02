@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { Users, AlertTriangle, Clock } from "lucide-react";
 import { useWorkspace } from "../../context/WorkspaceContext";
 import { computeTeamWorkload } from "../../utils/taskMetrics";
+import { findTaskAssignmentLeaveConflicts, isEmployeeOnApprovedLeave } from "../../utils/hrMetrics";
 import { PageHeader } from "../shared/PageHeader";
 
 export const WorkloadPage: React.FC = () => {
@@ -11,6 +12,11 @@ export const WorkloadPage: React.FC = () => {
   const workload = useMemo(
     () => computeTeamWorkload(data.team, data.tasks, todayISO),
     [data.team, data.tasks, todayISO]
+  );
+
+  const leaveConflicts = useMemo(
+    () => findTaskAssignmentLeaveConflicts(data.tasks, data.employees, data.leaveRequests, todayISO),
+    [data.tasks, data.employees, data.leaveRequests, todayISO]
   );
 
   return (
@@ -33,6 +39,14 @@ export const WorkloadPage: React.FC = () => {
               t.assigneeId === row.member.id &&
               t.status !== "Done" &&
               t.status !== "Cancelled"
+          );
+
+          const empProfile = data.employees.find((e) => e.teamMemberId === row.member.id);
+          const onLeaveToday = empProfile
+            ? isEmployeeOnApprovedLeave(empProfile.id, todayISO, data.leaveRequests)
+            : false;
+          const memberLeaveConflicts = leaveConflicts.filter(
+            (c) => c.teamMemberId === row.member.id
           );
 
           const statusColor =
@@ -103,6 +117,16 @@ export const WorkloadPage: React.FC = () => {
                       {isAr
                         ? "بعض المهام بدون تقدير زمني دقيق"
                         : "Some active tasks are missing time estimates"}
+                    </span>
+                  </p>
+                )}
+                {(onLeaveToday || memberLeaveConflicts.length > 0) && (
+                  <p className="text-[10px] text-amber-400 font-semibold flex items-center gap-1">
+                    <AlertTriangle className="w-3 h-3 shrink-0" />
+                    <span>
+                      {isAr
+                        ? `إجازة معتمدة / تعارض جدول (${memberLeaveConflicts.length})`
+                        : `On Approved Leave / ${memberLeaveConflicts.length} task conflict(s)`}
                     </span>
                   </p>
                 )}

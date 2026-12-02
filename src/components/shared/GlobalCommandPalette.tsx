@@ -15,6 +15,18 @@ import {
   Timer,
   RotateCcw,
   ArrowRight,
+  MessageSquare,
+  Boxes,
+  ShoppingBag,
+  Truck,
+  MapPin,
+  UserCheck,
+  ShieldCheck,
+  Sparkles,
+  Plug,
+  PieChart,
+  LayoutDashboard,
+  BookOpen,
 } from "lucide-react";
 import { useWorkspace } from "../../context/WorkspaceContext";
 import { NavSectionId } from "../../types/shared";
@@ -39,6 +51,8 @@ export const GlobalCommandPalette: React.FC = () => {
     openEntity,
     setSelectedTaskId,
     resetDemoData,
+    setAssistantOpen,
+    formatMoney,
     data,
     language,
   } = useWorkspace();
@@ -59,6 +73,15 @@ export const GlobalCommandPalette: React.FC = () => {
   const items = useMemo<PaletteItem[]>(() => {
     const baseActions: PaletteItem[] = [
       {
+        id: "cmd_ai_assistant",
+        groupEn: "Quick Actions",
+        groupAr: "إجراءات سريعة",
+        labelEn: "Open Floating AI Assistant",
+        labelAr: "فتح المساعد الذكي العائم",
+        icon: <Sparkles className="w-4 h-4 text-cyan-400" />,
+        onSelect: () => setAssistantOpen(true),
+      },
+      {
         id: "cmd_new_task",
         groupEn: "Quick Actions",
         groupAr: "إجراءات سريعة",
@@ -75,24 +98,6 @@ export const GlobalCommandPalette: React.FC = () => {
         labelAr: "إضافة عميل محتمل",
         icon: <UserPlus className="w-4 h-4 text-emerald-400" />,
         onSelect: () => openQuickCreate({ mode: "lead" }),
-      },
-      {
-        id: "cmd_new_contact",
-        groupEn: "Quick Actions",
-        groupAr: "إجراءات سريعة",
-        labelEn: "Create Contact",
-        labelAr: "إضافة جهة اتصال",
-        icon: <Users className="w-4 h-4 text-blue-400" />,
-        onSelect: () => openQuickCreate({ mode: "contact" }),
-      },
-      {
-        id: "cmd_new_project",
-        groupEn: "Quick Actions",
-        groupAr: "إجراءات سريعة",
-        labelEn: "Create Project",
-        labelAr: "إنشاء مشروع جديد",
-        icon: <FolderKanban className="w-4 h-4 text-cyan-400" />,
-        onSelect: () => openQuickCreate({ mode: "project" }),
       },
       {
         id: "cmd_new_deal",
@@ -115,20 +120,34 @@ export const GlobalCommandPalette: React.FC = () => {
     ];
 
     const navRoutes: Array<{ id: NavSectionId; en: string; ar: string; icon: React.ReactNode }> = [
+      { id: "home", en: "Command Center", ar: "مركز القيادة", icon: <LayoutDashboard className="w-4 h-4 text-cyan-400" /> },
+      { id: "social-inbox", en: "Social Inbox (WhatsApp/IG/FB)", ar: "صندوق الرسائل الاجتماعي", icon: <MessageSquare className="w-4 h-4 text-emerald-400" /> },
+      { id: "social-publishing", en: "Social Publishing & Campaigns", ar: "النشر والحملات", icon: <BarChart3 className="w-4 h-4 text-cyan-400" /> },
       { id: "crm-overview", en: "CRM Overview", ar: "نظرة عامة CRM", icon: <Users className="w-4 h-4" /> },
       { id: "crm-leads", en: "Leads", ar: "العملاء المحتملون", icon: <UserPlus className="w-4 h-4" /> },
       { id: "crm-contacts", en: "Contacts", ar: "جهات الاتصال", icon: <Users className="w-4 h-4" /> },
       { id: "crm-companies", en: "Companies", ar: "الشركات", icon: <Building2 className="w-4 h-4" /> },
-      { id: "crm-deals", en: "Deals & Pipeline", ar: "الصفقات ومسار المبيعات", icon: <Handshake className="w-4 h-4" /> },
+      { id: "crm-deals", en: "Deals & Pipeline", ar: "الصفقات", icon: <Handshake className="w-4 h-4" /> },
       { id: "crm-followups", en: "Follow-ups", ar: "المتابعات", icon: <CalendarDays className="w-4 h-4" /> },
       { id: "tasks-overview", en: "Tasks Overview", ar: "نظرة عامة المهام", icon: <CheckSquare className="w-4 h-4" /> },
       { id: "tasks-my", en: "My Tasks", ar: "مهامي", icon: <CheckSquare className="w-4 h-4" /> },
       { id: "tasks-projects", en: "Projects", ar: "المشاريع", icon: <FolderKanban className="w-4 h-4" /> },
-      { id: "tasks-boards", en: "Boards", ar: "لوحات العمل", icon: <CheckSquare className="w-4 h-4" /> },
-      { id: "tasks-calendar", en: "Calendar", ar: "التقويم", icon: <CalendarDays className="w-4 h-4" /> },
-      { id: "tasks-timeline", en: "Timeline", ar: "الجدول الزمني", icon: <GanttChart className="w-4 h-4" /> },
+      { id: "tasks-timeline", en: "Timeline", ar: "الخط الزمني", icon: <GanttChart className="w-4 h-4" /> },
       { id: "tasks-workload", en: "Workload", ar: "أعباء العمل", icon: <Timer className="w-4 h-4" /> },
-      { id: "reports", en: "Reports", ar: "التقارير", icon: <BarChart3 className="w-4 h-4" /> },
+      { id: "products", en: "Products & Services", ar: "المنتجات والخدمات", icon: <Boxes className="w-4 h-4 text-cyan-400" /> },
+      { id: "ops-inventory", en: "Inventory & Warehouses", ar: "المخزون والمستودعات", icon: <Boxes className="w-4 h-4 text-amber-400" /> },
+      { id: "ops-orders", en: "Orders", ar: "الطلبات", icon: <ShoppingBag className="w-4 h-4 text-emerald-400" /> },
+      { id: "ops-deliveries", en: "Deliveries & Map", ar: "التوصيل والخريطة", icon: <Truck className="w-4 h-4 text-cyan-400" /> },
+      { id: "ops-tracking", en: "Customer Tracking", ar: "تتبع العميل", icon: <MapPin className="w-4 h-4 text-emerald-400" /> },
+      { id: "hr-employees", en: "Employees Directory", ar: "دليل الموظفين", icon: <UserCheck className="w-4 h-4 text-cyan-400" /> },
+      { id: "hr-attendance", en: "Geofenced Attendance", ar: "الحضور الجغرافي", icon: <MapPin className="w-4 h-4 text-emerald-400" /> },
+      { id: "hr-leave", en: "Leave Requests", ar: "طلبات الإجازة", icon: <CalendarDays className="w-4 h-4 text-amber-400" /> },
+      { id: "hr-roles", en: "Roles & Permissions", ar: "الأدوار والصلاحيات", icon: <ShieldCheck className="w-4 h-4 text-cyan-400" /> },
+      { id: "reports", en: "Financial Reports", ar: "التقارير المالية", icon: <BarChart3 className="w-4 h-4" /> },
+      { id: "finance-analytics", en: "Business Analytics BI", ar: "تحليلات الأعمال الشاملة", icon: <PieChart className="w-4 h-4 text-emerald-400" /> },
+      { id: "ai", en: "Raqimo Intelligence Hub", ar: "مركز وكلاء الذكاء", icon: <Sparkles className="w-4 h-4 text-cyan-400" /> },
+      { id: "conn-integrations", en: "Connections & APIs", ar: "التكاملات وREST", icon: <Plug className="w-4 h-4 text-blue-400" /> },
+      { id: "docs", en: "Raqimo Docs & Architecture", ar: "توثيق رقيمو والمعمارية", icon: <BookOpen className="w-4 h-4 text-cyan-400" /> },
     ];
 
     const navItems: PaletteItem[] = navRoutes.map((r) => ({
@@ -139,6 +158,50 @@ export const GlobalCommandPalette: React.FC = () => {
       labelAr: r.ar,
       icon: r.icon,
       onSelect: () => setActiveSection(r.id),
+    }));
+
+    const socialItems: PaletteItem[] = data.conversations.map((c) => ({
+      id: `conv_${c.id}`,
+      groupEn: "Social Inbox",
+      groupAr: "صندوق الرسائل",
+      labelEn: c.customerName,
+      labelAr: c.customerName,
+      meta: `${c.channel.toUpperCase()} · ${c.status}`,
+      icon: <MessageSquare className="w-4 h-4 text-emerald-400" />,
+      onSelect: () => openEntity("conversation", c.id),
+    }));
+
+    const orderItems: PaletteItem[] = data.orders.map((o) => ({
+      id: `ord_${o.id}`,
+      groupEn: "Orders & Deliveries",
+      groupAr: "الطلبات والتوصيل",
+      labelEn: o.orderNumber,
+      labelAr: o.orderNumber,
+      meta: `${o.status} · ${formatMoney(o.totalUSD)}`,
+      icon: <ShoppingBag className="w-4 h-4 text-cyan-400" />,
+      onSelect: () => openEntity("order", o.id),
+    }));
+
+    const deliveryItems: PaletteItem[] = data.deliveries.map((d) => ({
+      id: `del_${d.id}`,
+      groupEn: "Orders & Deliveries",
+      groupAr: "الطلبات والتوصيل",
+      labelEn: d.trackingCode,
+      labelAr: d.trackingCode,
+      meta: `${d.status} · ${d.city}`,
+      icon: <Truck className="w-4 h-4 text-amber-400" />,
+      onSelect: () => openEntity("delivery", d.id),
+    }));
+
+    const employeeItems: PaletteItem[] = data.employees.map((e) => ({
+      id: `emp_${e.id}`,
+      groupEn: "Team & HR",
+      groupAr: "الفريق",
+      labelEn: e.name,
+      labelAr: e.nameAr,
+      meta: `${e.jobTitle} · ${e.department}`,
+      icon: <UserCheck className="w-4 h-4 text-blue-400" />,
+      onSelect: () => openEntity("employee", e.id),
     }));
 
     const crmLeads: PaletteItem[] = data.leads
@@ -161,25 +224,14 @@ export const GlobalCommandPalette: React.FC = () => {
       groupAr: "سجلات CRM",
       labelEn: d.title,
       labelAr: d.title,
-      meta: `$${d.value.toLocaleString()} · ${d.stage}`,
+      meta: `${formatMoney(d.value)} · ${d.stage}`,
       icon: <Handshake className="w-4 h-4 text-emerald-400" />,
       onSelect: () => openEntity("deal", d.id),
     }));
 
-    const crmContacts: PaletteItem[] = data.contacts.slice(0, 8).map((c) => ({
-      id: `contact_${c.id}`,
-      groupEn: "CRM Records",
-      groupAr: "سجلات CRM",
-      labelEn: c.name,
-      labelAr: c.name,
-      meta: c.email,
-      icon: <Users className="w-4 h-4 text-blue-400" />,
-      onSelect: () => openEntity("contact", c.id),
-    }));
-
     const taskItems: PaletteItem[] = data.tasks
       .filter((t) => !t.parentTaskId)
-      .slice(0, 12)
+      .slice(0, 10)
       .map((t) => ({
         id: `task_${t.id}`,
         groupEn: "Tasks & Projects",
@@ -194,18 +246,17 @@ export const GlobalCommandPalette: React.FC = () => {
         },
       }));
 
-    const projectItems: PaletteItem[] = data.projects.map((p) => ({
-      id: `proj_${p.id}`,
-      groupEn: "Tasks & Projects",
-      groupAr: "المهام والمشاريع",
-      labelEn: p.name,
-      labelAr: p.name,
-      meta: `${p.status} · $${p.budget.toLocaleString()}`,
-      icon: <FolderKanban className="w-4 h-4 text-emerald-400" />,
-      onSelect: () => openEntity("project", p.id),
-    }));
-
-    const all = [...baseActions, ...navItems, ...crmLeads, ...crmContacts, ...crmDeals, ...projectItems, ...taskItems];
+    const all = [
+      ...baseActions,
+      ...navItems,
+      ...socialItems,
+      ...orderItems,
+      ...deliveryItems,
+      ...employeeItems,
+      ...crmLeads,
+      ...crmDeals,
+      ...taskItems,
+    ];
     const q = query.trim().toLowerCase();
     if (!q) return all.slice(0, 14);
     return all
@@ -215,8 +266,18 @@ export const GlobalCommandPalette: React.FC = () => {
           item.labelAr.toLowerCase().includes(q) ||
           (item.meta && item.meta.toLowerCase().includes(q))
       )
-      .slice(0, 16);
-  }, [data, openEntity, openQuickCreate, query, resetDemoData, setActiveSection, setSelectedTaskId]);
+      .slice(0, 18);
+  }, [
+    data,
+    formatMoney,
+    openEntity,
+    openQuickCreate,
+    query,
+    resetDemoData,
+    setActiveSection,
+    setAssistantOpen,
+    setSelectedTaskId,
+  ]);
 
   useEffect(() => {
     setHighlightIndex(0);
@@ -258,7 +319,6 @@ export const GlobalCommandPalette: React.FC = () => {
         className="w-full max-w-xl rounded-3xl bg-[#0F0F0F] border border-white/10 shadow-2xl overflow-hidden"
         onKeyDown={handleKeyDown}
       >
-        {/* Search Input */}
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/10">
           <Search className="w-4 h-4 text-cyan-400 shrink-0" />
           <input
@@ -268,8 +328,8 @@ export const GlobalCommandPalette: React.FC = () => {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               isAr
-                ? "ابحث في المهام، العملاء، الصفقات، أو اكتب أمراً..."
-                : "Search CRM, tasks, projects, or jump to a page..."
+                ? "ابحث في الطلبات، الموظفين، المحادثات، المهام، أو الصفحات..."
+                : "Search orders, employees, chats, tasks, CRM, or jump to a module..."
             }
             className="flex-1 bg-transparent text-sm text-white placeholder:text-white/50 focus:outline-none"
           />
@@ -282,7 +342,6 @@ export const GlobalCommandPalette: React.FC = () => {
           </button>
         </div>
 
-        {/* Results */}
         <div className="max-h-[55vh] overflow-y-auto p-2 space-y-1">
           {items.length === 0 ? (
             <div className="py-10 text-center text-xs text-white/50">
@@ -321,7 +380,6 @@ export const GlobalCommandPalette: React.FC = () => {
           )}
         </div>
 
-        {/* Footer hints */}
         <div className="px-4 py-2.5 border-t border-white/10 flex items-center justify-between text-[10px] text-white/50 font-mono">
           <span>{isAr ? "↑↓ للتنقل · Enter للاختيار" : "↑↓ navigate · Enter select"}</span>
           <span>ESC {isAr ? "للإغلاق" : "close"}</span>

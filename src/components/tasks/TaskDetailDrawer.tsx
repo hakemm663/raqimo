@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   X,
   CheckCircle2,
   Circle,
   AlertOctagon,
+  AlertTriangle,
   Plus,
   Trash2,
   Paperclip,
@@ -18,6 +19,7 @@ import {
 import { useWorkspace } from "../../context/WorkspaceContext";
 import { Task, TaskPriority, TaskStatus } from "../../types/tasks";
 import { computeSubtaskProgress, getBlockingTasks, TASK_STATUSES } from "../../utils/taskMetrics";
+import { getEmployeeLeaveConflict } from "../../utils/hrMetrics";
 import { formatDisplayDate } from "../../utils/dateUtils";
 import { ConfirmDialog } from "../shared/ConfirmDialog";
 
@@ -73,6 +75,26 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({ task, onClos
   );
 
   const isEffectivelyBlocked = task.status === "Blocked" || blockingTasks.length > 0;
+
+  const leaveConflict = useMemo(
+    () =>
+      getEmployeeLeaveConflict(
+        task.assigneeId,
+        task.dueDate,
+        data.employees,
+        data.leaveRequests,
+        todayISO
+      ),
+    [task.assigneeId, task.dueDate, data.employees, data.leaveRequests, todayISO]
+  );
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   const availableBlockers = useMemo(
     () =>
@@ -294,6 +316,20 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({ task, onClos
                 />
               </div>
             </div>
+
+            {leaveConflict.hasConflict && (
+              <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-2 text-xs text-amber-400">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold">
+                    {isAr ? "تعارض مع إجازة معتمدة للموظف" : "HR Leave Conflict Detected"}
+                  </p>
+                  <p className="text-[11px] text-white/75 mt-0.5">
+                    {isAr ? leaveConflict.reasonAr : leaveConflict.reasonEn}
+                  </p>
+                </div>
+              </div>
+            )}
 
             {/* Project, Estimate & CRM Link */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">

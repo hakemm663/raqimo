@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { X, CheckSquare, FolderKanban, UserPlus, Users, Handshake, CalendarClock } from "lucide-react";
+import { X, CheckSquare, FolderKanban, UserPlus, Users, Handshake, CalendarClock, AlertTriangle } from "lucide-react";
 import { QuickCreateMode, useWorkspace } from "../../context/WorkspaceContext";
 import { DealPriority, DealStage, LeadSource } from "../../types/crm";
 import { BoardTemplateId, TaskPriority } from "../../types/tasks";
+import { getEmployeeLeaveConflict } from "../../utils/hrMetrics";
 
 const MODES: Array<{ key: QuickCreateMode; en: string; ar: string; icon: React.ReactNode }> = [
   { key: "task", en: "New Task", ar: "مهمة جديدة", icon: <CheckSquare className="w-3.5 h-3.5" /> },
@@ -260,7 +261,7 @@ export const GlobalQuickCreate: React.FC = () => {
 
         <form onSubmit={handleSubmit} className="p-5 space-y-3.5 max-h-[75vh] overflow-y-auto">
           {error && (
-            <div role="alert" className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs text-rose-300">
+            <div role="alert" className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs text-rose-400">
               {error}
             </div>
           )}
@@ -537,6 +538,23 @@ export const GlobalQuickCreate: React.FC = () => {
               </div>
             </div>
           )}
+
+          {mode === "task" && (() => {
+            const leaveConflict = getEmployeeLeaveConflict(
+              assigneeId,
+              dueDate,
+              data.employees,
+              data.leaveRequests,
+              todayISO
+            );
+            if (!leaveConflict.hasConflict) return null;
+            return (
+              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-400 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <span>{isAr ? leaveConflict.reasonAr : leaveConflict.reasonEn}</span>
+              </div>
+            );
+          })()}
 
           {(mode === "task" || mode === "lead" || mode === "contact" || mode === "project") && (
             <div>

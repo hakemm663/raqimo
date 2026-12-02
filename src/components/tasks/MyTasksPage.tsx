@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Circle,
   AlertOctagon,
+  AlertTriangle,
   CheckSquare,
 } from "lucide-react";
 import { useWorkspace } from "../../context/WorkspaceContext";
@@ -19,6 +20,7 @@ import {
   isTaskClosed,
   TASK_STATUSES,
 } from "../../utils/taskMetrics";
+import { getEmployeeLeaveConflict } from "../../utils/hrMetrics";
 import { formatDisplayDate, isDateOverdue } from "../../utils/dateUtils";
 import { PageHeader } from "../shared/PageHeader";
 import { EmptyState } from "../shared/EmptyState";
@@ -281,6 +283,15 @@ export const MyTasksPage: React.FC<MyTasksPageProps> = ({ myWorkOnly = false }) 
                     const subtasks = computeSubtaskProgress(task.id, data.tasks);
                     const blockers = getBlockingTasks(task, data.tasks);
                     const overdue = !isTaskClosed(task.status) && isDateOverdue(task.dueDate, todayISO);
+                    const leaveConflict = !isTaskClosed(task.status)
+                      ? getEmployeeLeaveConflict(
+                          task.assigneeId,
+                          task.dueDate,
+                          data.employees,
+                          data.leaveRequests,
+                          todayISO
+                        )
+                      : undefined;
 
                     return (
                       <tr
@@ -368,7 +379,20 @@ export const MyTasksPage: React.FC<MyTasksPageProps> = ({ myWorkOnly = false }) 
                           </span>
                         </td>
                         <td className="py-3 px-3 text-white/70 whitespace-nowrap">
-                          {assignee ? (isAr ? assignee.nameAr : assignee.name) : (isAr ? "غير معين" : "Unassigned")}
+                          <div className="flex items-center gap-1.5">
+                            <span>
+                              {assignee ? (isAr ? assignee.nameAr : assignee.name) : (isAr ? "غير معين" : "Unassigned")}
+                            </span>
+                            {leaveConflict?.hasConflict && (
+                              <span
+                                title={isAr ? leaveConflict.reasonAr : leaveConflict.reasonEn}
+                                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 text-[10px] font-bold"
+                              >
+                                <AlertTriangle className="w-2.5 h-2.5" />
+                                {isAr ? "تعارض إجازة" : "Leave conflict"}
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td
                           className={`py-3 px-4 font-mono whitespace-nowrap ${

@@ -1,0 +1,2156 @@
+# MASTER BUILD PROMPT — RAQIMO FULL BUSINESS OPERATING SYSTEM
+## Social Commerce + HRMS + Inventory + Deliveries + AI Agents + Integrations + Command Center
+
+### 1. Your role and mission
+
+Act as a principal SaaS product architect, senior product designer, senior React/TypeScript engineer, AI-agent architect, and enterprise UX specialist.
+
+Your mission is to evolve the existing Raqimo application into a complete, coherent, premium Business Operating System for freelancers, independent professionals, service businesses, agencies, retailers, and small businesses.
+
+This is an extension of the existing application—not a new project.
+
+The final result must be a comprehensive, interactive, visually polished, interconnected Raqimo demo that allows a business owner to experience the entire product from one unified workspace.
+
+Do not stop after designing dashboards. Implement the pages, interactions, relationships, data flows, forms, dialogs, navigation, charts, and realistic demo scenarios.
+
+**The objective is not to create six separate modules. The objective is to create one business system where every module understands and uses the same business data.**
+
+---
+
+# 2. First: inspect the existing implementation
+
+Before editing anything:
+
+1. Inspect the complete existing source code and application structure.
+2. Inspect the current implementation of CRM, Tasks, Projects, Reports, Invoices, Expenses, Customers, Products & Services, and Raqimo AI.
+3. Inspect all existing shared types, contexts, repositories, utilities, components, tests, routes, styles, and navigation.
+4. Identify existing relationships and reusable components.
+5. Identify incomplete functionality, duplicated entities, and inconsistencies.
+6. Create an implementation plan based on the existing code.
+
+The current CRM and Tasks implementation is already substantial. Treat it as working product functionality.
+
+### Strict preservation requirements
+
+Preserve:
+
+- Existing Raqimo identity, branding, colors, logo, and application shell.
+- Existing React + TypeScript + Vite architecture.
+- Existing sidebar and header functionality.
+- CRM and Tasks functionality and relationships.
+- Lead conversion and Deal → Invoice Draft workflows.
+- Task dependencies, subtasks, comments, and projects.
+- Existing Reports regression fixes and tests.
+- Existing Invoices, Expenses, Customers, Products & Services, and Raqimo AI views.
+- Existing dark/light themes.
+- Existing Arabic RTL and English LTR support.
+- Existing localStorage demo persistence.
+- Existing global command palette and quick-create functionality.
+
+Do not delete functioning code simply to replace it with a new implementation.
+
+Do not scaffold a separate Vite application, create an unnecessary monorepo, or replace the current project with a starter template.
+
+Use the supplied shadcn/create configuration as the component-system and styling reference:
+
+https://ui.shadcn.com/create?template=vite-monorepo&base=radix&item=preview&preset=b1aJCaMrK&rtl=true&pointer=true
+
+Adapt its design language and components to the current application. Do not blindly replace the current architecture with the template.
+
+---
+
+# 3. Product vision and positioning
+
+Raqimo is:
+
+**The AI Business Operating System that connects customers, communication, sales, finances, employees, operations, and business intelligence in one intelligent workspace.**
+
+Raqimo should help a business owner answer:
+
+- Who are my customers?
+- Which conversations need my attention?
+- Which leads are most likely to become customers?
+- How much money have I earned?
+- Which invoices are overdue?
+- What is my actual profit?
+- Which employees are available?
+- Who is working on each project?
+- Which orders are delayed?
+- What inventory needs replenishment?
+- Which deliveries are still pending?
+- What should I do next?
+- What can my AI agent safely do for me?
+
+Every feature must support these questions.
+
+Raqimo must be particularly useful for businesses in Egypt and the Gulf while remaining globally applicable.
+
+Support EGP, USD, SAR, AED, configurable currencies, Arabic, English, RTL, LTR, and localized dates and number formats.
+
+---
+
+# 4. Visual identity and design system
+
+Keep the existing Raqimo identity.
+
+### Brand colors
+
+- Blue: `#2680EB`
+- Cyan: `#1FA6C9`
+- Emerald: `#10B981`
+- Black: `#050505`
+- Elevated dark surface: `#0F0F0F`
+- Dark text: `#F0F0F0`
+- Light background: `#F4F6F8`
+- Light text: `#0B1220`
+
+Primary actions should use the same blue → cyan → green gradient as the existing Raqimo sign-in CTA.
+
+### Visual direction
+
+Create a distinctive combination of:
+
+- Premium black SaaS interface.
+- Subtle glass surfaces.
+- Refined gradients.
+- Beautiful charts and data visualizations.
+- Sophisticated typography.
+- Carefully designed spacing.
+- Smooth page transitions.
+- Responsive dashboards.
+- Contextual animations.
+- Clear hierarchy and excellent readability.
+
+Avoid excessive glassmorphism, excessive gradients, visual clutter, and unnecessary decoration.
+
+### Makkook.ai as a motion and experience reference
+
+Reference:
+
+https://makkook.ai/
+
+Study its visual storytelling, cinematic opening, motion, immersive presentation, and operational command-center feeling.
+
+Use those ideas selectively in Raqimo:
+
+- Smooth animated page transitions.
+- Refined loading and initialization sequences.
+- Subtle animated backgrounds.
+- Interactive dashboard cards.
+- Animated chart entrances.
+- Elegant modal transitions.
+- Meaningful hover and focus states.
+- Contextual animated AI indicators.
+- Sophisticated scrolling and navigation.
+
+Do not copy Makkook's branding, wording, layout, industrial identity, or assets.
+
+Raqimo must remain visually recognizable as Raqimo.
+
+Animations must never interfere with usability. Respect reduced-motion preferences.
+
+### Responsive behavior
+
+Support:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+
+No horizontal overflow, clipped dialogs, inaccessible menus, or overlapping navigation.
+
+### Arabic and English
+
+Every new module must support both languages.
+
+Use logical CSS properties and RTL-aware components. Test Arabic RTL on every newly created page, including dialogs, charts, forms, tables, drawers, and sidebars.
+
+---
+
+# 5. Application shell and global navigation
+
+Extend the existing sidebar.
+
+Suggested navigation:
+
+**Command Center**
+- Business Overview
+
+**Sales & Customers**
+- CRM Overview
+- Leads
+- Contacts
+- Companies
+- Deals & Pipeline
+- Activities
+- Follow-ups
+- Social Inbox
+- Social Publishing
+
+**Workspace**
+- Tasks Overview
+- My Tasks
+- Projects
+- Boards
+- Calendar
+- Timeline
+- Workload
+
+**Operations**
+- Products & Services
+- Inventory
+- Stock Movements
+- Orders
+- Fulfillment
+- Deliveries
+- Delivery Tracking
+
+**Team**
+- Team Overview
+- Employees
+- Attendance
+- Shifts
+- Leave Requests
+- Approvals
+- Roles & Permissions
+- Performance
+
+**Finance**
+- Invoices
+- Expenses
+- Customers
+- Financial Reports
+- Business Analytics
+
+**Intelligence**
+- Raqimo Intelligence
+- AI Agents
+- Automations
+- AI Activity History
+
+**Connections**
+- Integrations
+- Connected Accounts
+- API & Webhooks
+- Synchronization Monitor
+
+**Settings**
+- Business Profile
+- Workspace Settings
+- Notifications
+- Security
+- Subscription & Plan
+
+Adapt the final navigation to the current sidebar without making it overwhelming.
+
+### Sidebar collapse
+
+Add a working collapse/expand icon.
+
+Expanded state:
+- Icon and navigation label.
+- Optional section headings.
+- Current navigation state.
+- Contextual badges.
+
+Collapsed state:
+- Icon-only navigation.
+- Tooltips on hover.
+- Active indicator.
+- No broken text or overlapping icons.
+
+Requirements:
+
+- Smooth width transition.
+- Persist the user's preference.
+- Work on desktop and mobile.
+- On mobile, use an appropriate navigation drawer.
+
+### Fix the existing header and account controls
+
+The existing minimize/sidebar issue must not break these elements.
+
+Implement and test:
+
+1. Profile icon and profile menu.
+2. Sign-out button and confirmation flow.
+3. Current subscription/plan card.
+4. Upgrade/manage-plan entry point.
+5. Notification center.
+6. Workspace/account switching if applicable.
+7. Language and theme controls.
+
+The plan card should show:
+- Current plan.
+- Plan status.
+- Usage summary.
+- Renewal date in demo data.
+- Upgrade action.
+
+Do not show misleading billing information or claim a payment has occurred.
+
+---
+
+# 6. Module 01 — Raqimo Social Inbox
+
+Build a unified communication workspace for customer conversations.
+
+### Supported channel experiences
+
+- WhatsApp Business Cloud API.
+- Facebook Messenger.
+- Instagram Professional messaging.
+
+Create a consistent internal conversation model while preserving channel-specific capabilities and limitations.
+
+### Unified inbox interface
+
+Build a premium three-column inbox:
+
+**Left column**
+- All conversations.
+- Unread.
+- Assigned to me.
+- Unassigned.
+- Open.
+- Waiting for customer.
+- Resolved.
+- Priority.
+- Channel filters.
+- Search.
+
+**Center column**
+- Conversation list.
+- Customer name and avatar.
+- Channel indicator.
+- Last message preview.
+- Timestamp.
+- Unread count.
+- Assignment.
+- Priority.
+- Conversation status.
+
+**Right column**
+- Conversation thread.
+- Customer information.
+- Contact history.
+- Linked CRM record.
+- Linked deals.
+- Linked invoices.
+- Linked orders.
+- Related tasks.
+- Internal notes.
+- Conversation assignment.
+- Customer tags.
+- AI assistance.
+
+### Messaging features
+
+Implement realistic demo interactions for:
+
+- Sending text messages.
+- Receiving incoming messages.
+- Image and document attachment previews.
+- Message timestamps.
+- Sending, sent, delivered, read, and failed statuses where applicable.
+- Replying to a message.
+- Conversation notes.
+- Conversation assignment.
+- Priority management.
+- Conversation resolution and reopening.
+- Search within conversations.
+- Conversation history.
+- Employee handoff.
+- Customer opt-in and opt-out status.
+- Customer communication preferences.
+
+Support channel-specific message composer capabilities. Do not assume every channel supports the same attachment, template, or interactive-message functionality.
+
+### WhatsApp features
+
+Design the interface for:
+
+- Business phone number connections.
+- WhatsApp Business Account.
+- Approved message templates.
+- Template categories and status.
+- Template variables.
+- Template preview.
+- Template sending.
+- Message status reporting.
+- Customer-service window visibility.
+- Opt-in management.
+- Opt-out management.
+- Message delivery analytics.
+
+Respect WhatsApp template requirements and the customer-service messaging window. Clearly distinguish ordinary messages from template messages.
+
+### Facebook Messenger
+
+Support the appropriate business Page connection, messaging permissions, webhook events, and message handling experience.
+
+### Instagram
+
+Support eligible Instagram Professional accounts and their applicable connection methods and permissions.
+
+Do not imply that personal Instagram accounts can automatically use professional messaging APIs.
+
+### Customer relationship integration
+
+A new conversation should:
+
+- Match an existing contact where possible.
+- Allow a new contact to be created.
+- Prevent duplicate customer records.
+- Link the conversation to a company.
+- Show previous deals and invoices.
+- Allow a lead to be created from a conversation.
+- Allow a task or follow-up to be created.
+- Record communication history on the CRM timeline.
+
+### Automated reminders
+
+Create configurable reminder workflows for:
+
+- Unpaid invoices.
+- Upcoming invoice due dates.
+- Overdue invoices.
+- Order confirmations.
+- Delivery updates.
+- Appointment reminders.
+- Follow-up reminders.
+
+Every automation must respect channel rules, approved templates, customer preferences, opt-in requirements, and delivery windows.
+
+Include preview, approval, scheduling, and cancellation.
+
+Do not send messages automatically without an explicitly enabled and authorized automation.
+
+### Social Inbox demo scenario
+
+A customer sends a WhatsApp message asking about an invoice.
+
+The demo must allow the user to:
+
+1. Open the incoming conversation.
+2. Identify the existing customer.
+3. View their overdue invoice.
+4. Ask AI to draft a polite reminder.
+5. Review and edit the message.
+6. Select an appropriate template when necessary.
+7. Confirm sending in demo mode.
+8. Display a simulated message status.
+9. Record the event in the CRM timeline.
+10. Update the related follow-up.
+11. Display the activity in Reports.
+
+All steps must work with shared demo data.
+
+---
+
+# 7. Module 02 — Raqimo Social Publishing & Marketing
+
+Extend Social Inbox into a useful social media management workspace.
+
+Create:
+
+### Social accounts
+
+- Connected Facebook Pages.
+- Connected Instagram Professional accounts.
+- WhatsApp business assets where applicable.
+- Connection health.
+- Permissions.
+- Account status.
+- Reauthorization state.
+
+### Content management
+
+- Social post composer.
+- Drafts.
+- Content library.
+- Image and video previews.
+- Captions.
+- Hashtags.
+- Campaign labels.
+- Post approval.
+- Scheduling calendar.
+- Publishing history.
+- Failed publishing queue.
+- Post performance overview.
+
+### Publishing calendar
+
+Support:
+
+- Month view.
+- Week view.
+- Scheduled posts.
+- Draft posts.
+- Published posts.
+- Failed posts.
+- Campaign filters.
+
+### Campaigns
+
+- Campaign creation.
+- Objectives.
+- Target audience notes.
+- Associated products.
+- Associated services.
+- Campaign budget.
+- Leads generated.
+- Revenue attributed.
+- Campaign status.
+- Performance analytics.
+
+### Marketing → CRM connection
+
+Allow users to:
+
+- Create leads from campaign interactions.
+- Attribute leads to campaigns.
+- Track campaign source.
+- Associate campaigns with deals.
+- Track conversion rates.
+- Compare campaign performance.
+- Create follow-up tasks.
+
+Clearly separate API-supported capabilities from manual tracking or simulated demo features.
+
+Do not imply that an account can publish arbitrary content if the relevant platform permissions or endpoint do not support it.
+
+---
+
+# 8. Module 03 — Raqimo Team & HRMS
+
+Create a complete, intuitive employee management workspace.
+
+### Team overview
+
+Show:
+
+- Total employees.
+- Active employees.
+- Employees present today.
+- Employees absent.
+- Employees on leave.
+- Late arrivals.
+- Pending leave approvals.
+- Active shifts.
+- Employee workload.
+- Department distribution.
+- Recent team activity.
+
+### Employee management
+
+Employee profiles must include:
+
+- Profile photo.
+- Name.
+- Employee ID.
+- Job title.
+- Department.
+- Manager.
+- Email.
+- Phone.
+- Employment status.
+- Start date.
+- Employment type.
+- Work location.
+- Assigned projects.
+- Assigned tasks.
+- Attendance history.
+- Leave balance.
+- Documents.
+- Performance indicators.
+
+Include:
+- Create employee.
+- Edit employee.
+- Archive employee.
+- Invite employee.
+- Employee detail drawer.
+- Employee activity history.
+
+### Roles and permissions
+
+Implement a visual role and permission management interface.
+
+Suggested roles:
+
+- Business Owner.
+- Admin.
+- Manager.
+- Sales.
+- Accountant.
+- HR Manager.
+- Operations.
+- Employee.
+- Custom Role.
+
+Permissions must be configurable by module and action:
+
+- View.
+- Create.
+- Edit.
+- Delete.
+- Approve.
+- Export.
+- Manage settings.
+- Access sensitive financial information.
+
+Support record-level and team-level visibility in the demo permission model.
+
+A UI permission check is not a security boundary. The eventual backend must enforce every permission server-side.
+
+### Attendance
+
+Build:
+
+- Attendance dashboard.
+- Daily attendance table.
+- Check-in.
+- Check-out.
+- Break tracking.
+- Late arrival.
+- Early departure.
+- Missing punch.
+- Attendance correction request.
+- Manager approval.
+- Attendance history.
+
+### Geofenced attendance
+
+Create an interactive demo screen with:
+
+- Office location.
+- Configurable permitted radius.
+- Employee location indicator.
+- Allowed/denied attendance state.
+- Distance from office.
+- Location permission status.
+- Attendance event history.
+
+For the demo, use deterministic simulated coordinates and clearly label them as simulated.
+
+Do not pretend to access real GPS location unless the browser permission is actually granted.
+
+Production geofencing must be enforced through appropriate backend validation and must consider location spoofing and privacy.
+
+### Shifts
+
+- Shift templates.
+- Employee assignments.
+- Weekly schedule.
+- Shift swaps.
+- Shift conflicts.
+- Working hours.
+- Overtime.
+- Holiday schedules.
+
+### Leave management
+
+- Annual leave.
+- Sick leave.
+- Emergency leave.
+- Unpaid leave.
+- Leave balances.
+- Request submission.
+- Supporting document preview.
+- Approval/rejection.
+- Manager comments.
+- Leave calendar.
+- Team availability.
+
+### Employee documents
+
+- Contracts.
+- Identity/document references.
+- Certifications.
+- Policies.
+- Document expiration.
+- Access restrictions.
+- Upload states.
+
+Use sample document records or attachment previews. Do not invent actual legal documents.
+
+### Performance
+
+- Task completion.
+- Project contribution.
+- Attendance metrics.
+- Sales performance where applicable.
+- Workload.
+- Manager feedback.
+- Performance reviews.
+- Goals.
+
+Avoid presenting productivity metrics as objective judgments of employee value.
+
+### HR → Tasks integration
+
+- Assign tasks to employees.
+- Display workload on employee profiles.
+- Connect projects to departments.
+- Create approval tasks.
+- Reflect leave and shifts in workload availability.
+- Notify managers of overdue work.
+- Connect employee activity to audit history.
+
+---
+
+# 9. Module 04 — Raqimo Products, Inventory & Deliveries
+
+Create a unified operational management module.
+
+### Product catalog
+
+Support:
+
+- Product name.
+- SKU.
+- Barcode.
+- Description.
+- Category.
+- Brand.
+- Unit.
+- Cost price.
+- Selling price.
+- Tax.
+- Product image.
+- Product variants.
+- Active/inactive status.
+- Stock tracking.
+- Reorder threshold.
+- Supplier.
+
+Preserve the existing Products & Services module. Extend it rather than duplicating products.
+
+Service products must remain distinct from physical stock-tracked products.
+
+### Inventory
+
+Create:
+
+- Inventory overview.
+- Warehouse management.
+- Stock levels.
+- Available stock.
+- Reserved stock.
+- Damaged stock.
+- Low-stock alerts.
+- Reorder suggestions.
+- Inventory valuation.
+- Stock movements.
+- Stock adjustments.
+- Stock transfers.
+- Purchase receipt.
+- Stocktake.
+- Movement history.
+
+Every stock movement must be traceable.
+
+### Orders
+
+Create a complete order workflow:
+
+1. Draft.
+2. Confirmed.
+3. Processing.
+4. Ready for fulfillment.
+5. Dispatched.
+6. Delivered.
+7. Cancelled.
+8. Returned.
+
+Order details must include:
+
+- Customer.
+- Contact details.
+- Products.
+- Quantities.
+- Prices.
+- Discounts.
+- Taxes.
+- Delivery fees.
+- Total.
+- Payment status.
+- Delivery status.
+- Notes.
+- Related invoice.
+- Related campaign.
+- Order history.
+
+### Fulfillment
+
+- Pick list.
+- Packing.
+- Warehouse assignment.
+- Fulfillment status.
+- Shipment details.
+- Delivery assignment.
+- Delivery exceptions.
+
+### Deliveries
+
+Create:
+
+- Delivery overview.
+- Delivery list.
+- Assigned employee.
+- Customer.
+- Delivery address.
+- Order reference.
+- Delivery status.
+- ETA.
+- Delivery fee.
+- Delivery history.
+- Proof of delivery.
+- Failed delivery reason.
+
+### Active delivery map
+
+Build a polished interactive map-style interface.
+
+Show:
+
+- Delivery locations.
+- Driver/employee locations.
+- Active deliveries.
+- Completed deliveries.
+- Delayed deliveries.
+- Route previews.
+- ETA labels.
+
+If no map provider is connected, use a deterministic simulated map with sample coordinates and clearly label it as a demo.
+
+Do not fabricate real tracking.
+
+### Customer tracking page
+
+Create a public-facing demo tracking page:
+
+- Branded Raqimo customer experience.
+- Order reference.
+- Delivery status.
+- Progress timeline.
+- Estimated delivery time.
+- Delivery history.
+- Customer support contact.
+
+No sensitive internal employee data should be exposed.
+
+### Products and Services → Tasks
+
+For service-based orders:
+
+- Create a project or delivery workflow.
+- Generate related tasks from a service template.
+- Assign employees.
+- Track milestones.
+- Track deadlines.
+- Link customer communications.
+- Track expenses.
+- Link the final invoice.
+
+For physical products:
+
+- Reserve stock when an order is confirmed.
+- Deduct stock at the appropriate fulfillment event.
+- Restore stock on eligible cancellations or returns.
+- Prevent negative stock unless an explicit permitted configuration allows it.
+
+Make these transitions consistent and auditable.
+
+---
+
+# 10. Module 05 — Raqimo Intelligence: AI Provider Connections and Business Agents
+
+This is one of the most important Raqimo differentiators.
+
+Do not build another generic chatbot.
+
+Build a business-aware AI agent platform where the owner can connect their preferred model provider, define the agent's responsibilities, authorize actions, and let the agent work across the Raqimo workspace.
+
+Reference documentation:
+
+OpenAI:
+https://developers.openai.com/api/docs/guides/function-calling
+
+Anthropic:
+https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview
+
+Google Gemini:
+https://ai.google.dev/gemini-api/docs
+
+Google AI Studio:
+https://aistudio.google.com/
+
+Use the latest stable provider documentation available at implementation time. Check model availability, supported tool schemas, API behavior, and deprecations. Do not hardcode outdated model names or assume all providers expose identical capabilities.
+
+### AI provider settings
+
+Create a provider management page.
+
+Support these provider types:
+
+- OpenAI.
+- Anthropic Claude.
+- Google Gemini.
+
+Each provider connection must show:
+
+- Provider logo.
+- Connection status.
+- API key configuration.
+- Model selection.
+- Default model.
+- Connection test.
+- Last successful request.
+- Error state.
+- Usage estimate or demo usage.
+- Disconnect action.
+
+For demo mode, provide simulated connections and clearly distinguish them from verified API connections.
+
+### API key security
+
+Never store provider API keys in browser localStorage or expose them in frontend code.
+
+In the future production architecture:
+
+- Store encrypted secrets server-side.
+- Use environment/secret management.
+- Never return full keys to the frontend.
+- Use masked values.
+- Allow rotation and revocation.
+- Restrict keys to the correct workspace.
+- Keep provider calls on the backend.
+- Apply usage limits and rate limiting.
+
+Do not request real API keys in this frontend demo.
+
+### Agent builder
+
+Allow the owner to create custom business agents.
+
+Each agent should have:
+
+- Agent name.
+- Description.
+- Avatar.
+- Provider.
+- Model.
+- Role.
+- System instructions.
+- Business objectives.
+- Communication style.
+- Language preferences.
+- Enabled modules.
+- Allowed tools.
+- Approval policy.
+- Usage limits.
+- Active/inactive state.
+
+### Owner-defined roles
+
+Provide agent templates:
+
+1. AI Business Manager.
+2. AI Accountant.
+3. AI Sales Manager.
+4. AI Customer Support.
+5. AI Marketing Manager.
+6. AI HR Assistant.
+7. AI Operations Manager.
+8. AI Inventory Manager.
+9. AI Project Manager.
+10. Custom Agent.
+
+The owner must be able to define a custom role using plain language.
+
+Example:
+
+"You are my sales manager. Review new leads every morning, identify high-value opportunities, prepare follow-up messages, create tasks for my sales team, and notify me about deals that are likely to close."
+
+The agent should interpret this as a role and a set of proposed responsibilities, not as unlimited permission to perform any action.
+
+### Raqimo tool/action architecture
+
+Design a provider-independent action registry.
+
+Examples of available business tools:
+
+**CRM**
+- Search contacts.
+- Create contact.
+- Update contact.
+- Search leads.
+- Create lead.
+- Convert lead.
+- Search deals.
+- Update deal stage.
+- Create follow-up.
+- Log activity.
+
+**Tasks**
+- Create task.
+- Update task.
+- Assign task.
+- Create project.
+- Add subtask.
+- Update task status.
+- Retrieve workload.
+- Search overdue tasks.
+
+**Finance**
+- Retrieve invoices.
+- Create draft invoice.
+- Retrieve expenses.
+- Create expense draft.
+- Retrieve revenue metrics.
+- Retrieve overdue balances.
+- Generate financial summary.
+
+**Social**
+- Search conversations.
+- Retrieve conversation history.
+- Draft reply.
+- Assign conversation.
+- Create follow-up.
+- Prepare approved template message.
+
+**HR**
+- Retrieve employee profiles subject to permissions.
+- Retrieve attendance summaries.
+- Create leave request draft.
+- Retrieve pending approvals.
+- Retrieve team workload.
+
+**Inventory**
+- Retrieve stock.
+- Search products.
+- Prepare stock adjustment.
+- Create order draft.
+- Retrieve delivery status.
+
+**Analytics**
+- Retrieve KPIs.
+- Compare periods.
+- Identify trends.
+- Generate business summaries.
+
+The model must never access the database directly.
+
+Every action must pass through a validated server-side business service and permission check.
+
+### Action approval levels
+
+Create a configurable permission matrix:
+
+**Level 1 — Read only**
+- View data.
+- Analyze metrics.
+- Summarize.
+- Recommend.
+
+**Level 2 — Prepare**
+- Draft invoices.
+- Draft messages.
+- Prepare tasks.
+- Prepare orders.
+- Prepare leave requests.
+
+**Level 3 — Approval required**
+- Send external messages.
+- Create or issue invoices.
+- Change deal stages.
+- Assign employees.
+- Adjust inventory.
+- Confirm orders.
+- Approve leave.
+- Change financial records.
+
+**Level 4 — Restricted**
+- Delete records.
+- Change workspace permissions.
+- Access highly sensitive employee data.
+- Change payment or subscription configuration.
+- Perform irreversible operations.
+
+Restricted actions must require explicit human authorization or remain unavailable.
+
+The business owner must be able to configure which roles and agents can use each action.
+
+### Agent execution flow
+
+Use this workflow:
+
+1. User submits a request.
+2. Agent retrieves relevant authorized workspace context.
+3. Agent interprets the request.
+4. Agent proposes a structured action.
+5. Raqimo validates the action schema.
+6. Raqimo checks user and agent permissions.
+7. Raqimo checks business rules.
+8. Raqimo requests approval if required.
+9. The authorized business service executes the operation.
+10. Raqimo returns the actual result.
+11. Raqimo writes an audit record.
+12. Related modules refresh their data.
+
+Never treat a model response claiming an action succeeded as proof that the operation happened.
+
+Only show success after the action service confirms it.
+
+### Agent memory and business context
+
+Create a workspace context interface for:
+
+- Business profile.
+- Products and services.
+- Customers.
+- Pricing.
+- Policies.
+- Business objectives.
+- Team structure.
+- Current projects.
+- Sales pipeline.
+- Financial summaries.
+- Communication preferences.
+
+Allow the owner to manage which context the agent can access.
+
+Implement a clear distinction between:
+- Conversation history.
+- Business knowledge.
+- Agent instructions.
+- Tool permissions.
+- Audit history.
+
+### Agent analytics
+
+Show:
+
+- Total requests.
+- Actions proposed.
+- Actions approved.
+- Actions rejected.
+- Actions completed.
+- Estimated time saved.
+- Provider/model usage.
+- Error rate.
+- Recent activity.
+- Agent performance.
+
+Demo estimates must be explicitly labeled as illustrative.
+
+---
+
+# 11. Raqimo AI floating assistant
+
+Upgrade the existing Raqimo AI experience.
+
+Do not merely duplicate the current AI page.
+
+Create a persistent AI assistant available throughout the application.
+
+### Floating assistant behavior
+
+- A floating circular Raqimo AI icon appears on all relevant pages.
+- Clicking opens a premium chat panel.
+- The panel can be minimized to a circular floating icon.
+- It can be expanded again.
+- It must not obscure critical controls.
+- It must support responsive mobile behavior.
+- Remember the open/minimized state where appropriate.
+
+### AI chat experience
+
+Include:
+
+- Conversation history.
+- Agent selector.
+- Provider/model indicator.
+- Context-aware suggestions.
+- File/reference attachments as demo previews.
+- Streaming-style simulated responses.
+- Tool/action cards.
+- Approval dialogs.
+- Execution results.
+- Error states.
+- Cancel action.
+- Clear conversation.
+- New conversation.
+
+### Context awareness
+
+The assistant must understand the current page.
+
+Examples:
+
+On an invoice page:
+- Explain overdue invoices.
+- Draft a reminder.
+- Prepare a new invoice.
+
+On CRM:
+- Summarize a customer.
+- Find high-priority leads.
+- Prepare follow-ups.
+
+On Tasks:
+- Identify overdue work.
+- Recommend assignments.
+- Create tasks.
+
+On HR:
+- Summarize attendance.
+- Show pending leave requests.
+- Identify workload conflicts.
+
+On Inventory:
+- Find low-stock products.
+- Suggest replenishment.
+- Prepare stock adjustments.
+
+On Deliveries:
+- Find delayed orders.
+- Summarize delivery exceptions.
+- Prepare customer updates.
+
+On Reports:
+- Explain revenue changes.
+- Compare performance.
+- Identify risks.
+- Suggest next actions.
+
+### Business owner command examples
+
+"Show me all overdue invoices and draft reminders for each customer."
+
+"Find leads with high potential and no activity in the last seven days."
+
+"Create follow-up tasks for every open deal without a scheduled next step."
+
+"Which employees have too many overdue tasks?"
+
+"Which products need replenishment this week?"
+
+"Show me orders that are delayed and draft messages to their customers."
+
+"Prepare a weekly business performance report."
+
+"Give me the five most important actions I should take today."
+
+For every command, show the actual proposed operations and require the appropriate approval.
+
+---
+
+# 12. Module 06 — Raqimo Integrations
+
+Build a complete integration marketplace and management center.
+
+### Integration catalog
+
+Create visual integration cards for:
+
+- Meta Business.
+- WhatsApp Business.
+- Facebook Messenger.
+- Instagram.
+- OpenAI.
+- Anthropic Claude.
+- Google Gemini.
+- Odoo.
+- External REST APIs.
+- Webhooks.
+- Accounting providers.
+- Commerce providers.
+- Storage providers.
+- Mapping and location providers.
+
+Do not claim that every provider is already supported by a real production connector.
+
+### Integration details
+
+Each integration must include:
+
+- Description.
+- Supported capabilities.
+- Connection state.
+- Setup requirements.
+- Required permissions.
+- Connected account information.
+- Last synchronization.
+- Error state.
+- Reconnect action.
+- Disconnect action.
+- Documentation link.
+- Configuration screen.
+
+### REST API connections
+
+Create an interface for:
+
+- API name.
+- Base URL.
+- Authentication method.
+- Header configuration.
+- Secret references.
+- Request methods.
+- Endpoint configuration.
+- Test request.
+- Response preview.
+- Error handling.
+
+Never expose actual secrets in UI or demo records.
+
+### Webhooks
+
+Create:
+
+- Webhook endpoint configuration.
+- Event selection.
+- Signing-secret status.
+- Delivery history.
+- Success/failure.
+- Retry.
+- Payload preview.
+- Event timestamps.
+
+### Synchronization rules
+
+Allow configuration of:
+
+- Source system.
+- Destination system.
+- Data entity.
+- Sync direction.
+- Sync frequency.
+- Conflict resolution.
+- Field mapping.
+- Enabled/disabled state.
+
+### Integration health dashboard
+
+Show:
+
+- Connected integrations.
+- Disconnected integrations.
+- Failed syncs.
+- Recent events.
+- Webhook delivery failures.
+- API usage.
+- Last successful synchronization.
+
+---
+
+# 13. Module 07 — Raqimo Command Center
+
+This is the central business overview and the first destination after login.
+
+Create a premium executive dashboard that brings the entire product together.
+
+### Global KPI overview
+
+Include:
+
+**Financial**
+- Revenue.
+- Expenses.
+- Net profit.
+- Outstanding invoices.
+- Cash-flow summary.
+- Revenue trend.
+
+**Sales**
+- Total customers.
+- Active leads.
+- Open deals.
+- Pipeline value.
+- Won revenue.
+- Conversion rate.
+
+**Social**
+- Unread conversations.
+- Unassigned conversations.
+- Response time.
+- Active campaigns.
+- Campaign-generated leads.
+
+**Team**
+- Employees.
+- Present today.
+- Absent.
+- Pending approvals.
+- Overdue employee tasks.
+
+**Operations**
+- Active orders.
+- Orders awaiting fulfillment.
+- Delayed deliveries.
+- Low-stock products.
+- Inventory valuation.
+
+**Workspace**
+- Active projects.
+- Tasks in progress.
+- Overdue tasks.
+- Upcoming deadlines.
+- Project completion.
+
+### Business intelligence
+
+Include:
+
+- Revenue vs expenses.
+- Profit trends.
+- Revenue by product/service.
+- Sales pipeline.
+- Lead sources.
+- Customer acquisition.
+- Campaign performance.
+- Team workload.
+- Inventory health.
+- Order fulfillment.
+- Delivery performance.
+
+Use meaningful charts with correct units, legends, labels, date ranges, and responsive layouts.
+
+### Business priorities panel
+
+Create a high-quality "What needs your attention" section.
+
+Examples:
+
+- Three overdue invoices.
+- Two high-value deals without follow-up.
+- Five overdue tasks.
+- One employee leave request awaiting approval.
+- Two low-stock products.
+- One delayed delivery.
+- Three unread priority conversations.
+
+Each item must link to its real demo record.
+
+### AI executive summary
+
+Create a contextual summary that explains:
+
+- What changed.
+- Why it matters.
+- Which risks need attention.
+- What opportunities exist.
+- Recommended next steps.
+
+Make insights deterministic from demo data. Do not invent metrics or unsupported causal claims.
+
+### Time filters
+
+Support:
+
+- Today.
+- This week.
+- This month.
+- This quarter.
+- This year.
+- All time.
+- Custom range.
+
+Changing the date range must update all applicable KPIs and charts consistently.
+
+---
+
+# 14. Refactor Reports into Business Intelligence
+
+The existing Reports page must evolve to analyze the full Raqimo product.
+
+Preserve its existing fixes and tests.
+
+Create organized report categories:
+
+### Financial reports
+- Revenue.
+- Expenses.
+- Profit.
+- Cash flow.
+- Outstanding invoices.
+- Payment aging.
+- Revenue by customer.
+- Revenue by product/service.
+
+### CRM reports
+- Lead funnel.
+- Conversion rate.
+- Deal performance.
+- Pipeline value.
+- Sales representative performance.
+- Lead source analysis.
+- Customer acquisition.
+
+### Social reports
+- Conversation volume.
+- Response time.
+- Resolution time.
+- Channel performance.
+- Message delivery status.
+- Campaign performance.
+- Social-generated leads.
+
+### Team reports
+- Attendance.
+- Absence.
+- Leave.
+- Task completion.
+- Workload.
+- Project contribution.
+
+### Operations reports
+- Inventory valuation.
+- Low-stock products.
+- Stock movement.
+- Orders.
+- Fulfillment time.
+- Delivery success.
+- Delayed deliveries.
+
+### Project and task reports
+- Project progress.
+- Task completion.
+- Overdue tasks.
+- Time estimates.
+- Workload distribution.
+- Milestones.
+
+### Reporting features
+
+- Shared date filters.
+- Export CSV.
+- Print-friendly view.
+- Report details.
+- Comparison periods.
+- Chart/table switch where useful.
+- Drill-down to source records.
+- Saved reports.
+- AI-generated explanations.
+- Consistent financial formatting.
+
+Every chart and KPI must derive from the same shared demo repository.
+
+Never hardcode one number in a dashboard and a different number in Reports for the same underlying data.
+
+---
+
+# 15. Unified business data architecture
+
+This is a critical requirement.
+
+The application must use one coherent business data model.
+
+Do not create independent demo records for every screen.
+
+Create or extend typed entities for:
+
+- Workspace.
+- BusinessProfile.
+- User.
+- Employee.
+- Role.
+- Permission.
+- AttendanceRecord.
+- Shift.
+- LeaveRequest.
+- Contact.
+- Company.
+- Lead.
+- Deal.
+- Activity.
+- Conversation.
+- Message.
+- SocialAccount.
+- SocialCampaign.
+- SocialPost.
+- Task.
+- Project.
+- Product.
+- Service.
+- Warehouse.
+- InventoryItem.
+- StockMovement.
+- Order.
+- OrderItem.
+- Delivery.
+- Invoice.
+- Expense.
+- Integration.
+- WebhookEvent.
+- AIProviderConnection.
+- AIAgent.
+- AIAgentAction.
+- ApprovalRequest.
+- AuditEvent.
+- Notification.
+
+Use stable IDs and explicit relationships.
+
+### Critical relationship examples
+
+- A conversation belongs to a connected social account and can belong to a contact.
+- A contact can belong to a company.
+- A lead can convert into a contact and deal.
+- A deal can generate a project after winning.
+- A deal can prepare an invoice draft.
+- A project can contain tasks.
+- Tasks can be assigned to employees.
+- Employees have shifts, attendance, and leave.
+- An order contains products.
+- An order reserves inventory.
+- An order can generate an invoice.
+- A delivery belongs to an order.
+- A campaign can generate leads.
+- A social conversation can create a follow-up task.
+- An AI action references the exact records it reads or modifies.
+- Every sensitive action can produce an audit event.
+
+### Data integrity rules
+
+- No duplicate customer records during lead conversion.
+- No orphaned tasks.
+- No orphaned order items.
+- No duplicate invoice generation from one action.
+- No invalid stock movements.
+- No negative stock unless explicitly allowed.
+- No delivery without a valid order.
+- No employee assignment to archived employees.
+- No approval by an unauthorized role.
+- No cyclic task dependencies.
+- No AI execution without permission checks.
+- No duplicate webhook event processing.
+
+Use consistent validation utilities and transaction-like demo operations.
+
+---
+
+# 16. Demo mode and complete end-to-end scenarios
+
+The demo is the most important deliverable.
+
+The owner must be able to explore the entire Raqimo product without real external credentials.
+
+Use a deterministic sample business such as a small digital commerce and services company.
+
+Create realistic interconnected sample records:
+
+- Business owner.
+- Employees.
+- Customers.
+- Leads.
+- Companies.
+- Deals.
+- Conversations.
+- Social accounts.
+- Campaigns.
+- Products.
+- Services.
+- Inventory.
+- Orders.
+- Deliveries.
+- Projects.
+- Tasks.
+- Invoices.
+- Expenses.
+- Attendance.
+- Leave requests.
+- AI agents.
+- Integrations.
+
+Use plausible names, prices, dates, statuses, and business events.
+
+### Demo connection states
+
+Distinguish clearly between:
+
+- Demo connected.
+- Real connection required.
+- Connection not configured.
+- Permission missing.
+- Connection error.
+- Simulated data.
+
+Never display a fake real-world connection as verified.
+
+### Scenario A — Customer acquisition
+
+1. A customer contacts the business on Instagram.
+2. A conversation appears in Social Inbox.
+3. The owner creates a lead from the conversation.
+4. The lead is assigned to a sales employee.
+5. A follow-up task is created.
+6. The employee logs an activity.
+7. The lead converts into a contact and deal.
+8. The deal appears in the pipeline.
+9. The Command Center updates.
+
+### Scenario B — Sales to delivery
+
+1. A deal is won.
+2. The owner confirms the delivery handoff.
+3. A project or order is created as appropriate.
+4. An invoice draft is prepared.
+5. Products are reserved from inventory.
+6. Fulfillment tasks are created.
+7. Employees are assigned.
+8. A delivery is scheduled.
+9. Delivery status changes.
+10. The customer tracking page updates.
+11. The financial and operational reports refresh.
+
+### Scenario C — HR and team operations
+
+1. A new employee is invited.
+2. The employee is assigned a role.
+3. A shift is assigned.
+4. The employee checks in using simulated geofencing.
+5. The employee receives tasks.
+6. The employee requests leave.
+7. A manager approves the request.
+8. Team availability and workload update.
+9. HR reports refresh.
+
+### Scenario D — AI business manager
+
+1. The owner opens the floating Raqimo AI assistant.
+2. The owner asks for the most urgent business issues.
+3. The AI analyzes authorized data.
+4. The AI proposes overdue invoice reminders.
+5. The AI identifies deals without follow-ups.
+6. The AI proposes employee task assignments.
+7. The owner reviews proposed actions.
+8. The owner approves selected actions.
+9. The actions execute through the demo action service.
+10. Results appear in the relevant modules and audit history.
+
+### Scenario E — Inventory and low stock
+
+1. A new order is confirmed.
+2. Inventory is reserved.
+3. Stock levels update.
+4. A low-stock alert appears.
+5. The AI recommends replenishment.
+6. The owner reviews a proposed stock adjustment or purchase draft.
+7. The operation is confirmed.
+8. Inventory reports refresh.
+
+### Scenario F — Social reminder automation
+
+1. An invoice becomes overdue.
+2. A reminder automation detects it.
+3. The customer communication preference is checked.
+4. A permitted channel and message template are selected.
+5. A message draft is created.
+6. The owner approves it.
+7. Demo delivery status is recorded.
+8. CRM activity and financial reports update.
+
+### Scenario G — Executive reporting
+
+1. The owner opens Command Center.
+2. Selects This Month.
+3. Reviews revenue, profit, pipeline, team, inventory, and delivery metrics.
+4. Opens Reports.
+5. Generates an AI business summary.
+6. Drills down into an overdue invoice.
+7. Opens the related customer and conversation.
+8. Creates a follow-up task.
+
+All scenarios must work without resetting the demo halfway through.
+
+---
+
+# 17. Demo architecture and production-readiness boundaries
+
+The current frontend demo uses browser localStorage.
+
+Continue using the existing demo repository pattern, but make the architecture ready for eventual API integration.
+
+Create clear interfaces between:
+
+- UI components.
+- Workspace state.
+- Repository layer.
+- Domain services.
+- Integration adapters.
+- AI action registry.
+
+Do not place business logic directly inside large page components.
+
+Use reusable hooks, typed service functions, and consistent validation.
+
+### Demo mode requirements
+
+- Deterministic seed data.
+- Persistent localStorage.
+- Demo reset.
+- Stable record relationships.
+- Simulated webhook events.
+- Simulated provider connections.
+- Simulated messages.
+- Simulated GPS.
+- Simulated map.
+- Simulated AI tool execution.
+- Simulated file previews.
+- Clear demo indicators.
+
+### Production integration requirements
+
+Prepare documented interfaces for future:
+
+- NestJS REST APIs.
+- PostgreSQL.
+- Authentication.
+- Workspace-level authorization.
+- Employee permissions.
+- Meta OAuth and embedded onboarding where applicable.
+- Meta webhooks.
+- AI provider adapters.
+- Secure secrets management.
+- File storage.
+- Maps provider.
+- Notifications.
+- Audit logging.
+- Background jobs.
+- Idempotency.
+- Rate limiting.
+
+Do not modify or deploy production backend systems in this frontend demo task.
+
+Do not put access tokens, API keys, webhook secrets, or credentials into frontend code.
+
+---
+
+# 18. Interaction and quality requirements
+
+Every visible control must have a meaningful behavior.
+
+No decorative buttons that do nothing.
+
+Implement:
+
+- Create.
+- Edit.
+- Delete/archive with confirmation.
+- Search.
+- Filters.
+- Sorting.
+- Pagination.
+- Saved views.
+- Bulk actions.
+- Forms and validation.
+- Drawers.
+- Dialogs.
+- Toasts.
+- Tabs.
+- Dropdowns.
+- Tooltips.
+- Command palette.
+- Quick create.
+- Calendar interactions.
+- Board drag-and-drop.
+- Data drill-down.
+- Export actions.
+- Reset demo data.
+
+Provide:
+
+- Loading states.
+- Empty states.
+- Error states.
+- Success states.
+- Permission-denied states.
+- Connection-failed states.
+- Confirmation states.
+
+Use accessible keyboard navigation, semantic HTML, focus management, and appropriate contrast.
+
+Do not use placeholder screens for major features.
+
+---
+
+# 19. Technical architecture and code quality
+
+Follow the existing project architecture.
+
+Use:
+
+- React.
+- TypeScript.
+- Vite.
+- Existing Tailwind configuration.
+- shadcn/ui and Radix-compatible components.
+- Lucide icons.
+- Existing charting libraries where suitable.
+- Existing state management and repository patterns where appropriate.
+
+Do not introduce a new dependency unless it materially improves the implementation.
+
+Create modular folders based on the existing structure, for example:
+
+- `src/components/social`
+- `src/components/hr`
+- `src/components/inventory`
+- `src/components/orders`
+- `src/components/deliveries`
+- `src/components/intelligence`
+- `src/components/integrations`
+- `src/components/command-center`
+- `src/services`
+- `src/types`
+- `src/utils`
+- `src/context`
+
+Adapt these names to the existing project rather than duplicating existing abstractions.
+
+Avoid:
+
+- Giant components.
+- Duplicate data models.
+- Hardcoded metrics.
+- Inconsistent state.
+- Unsafe type assertions.
+- Fake API success.
+- Dead buttons.
+- Repeated business logic.
+- Unnecessary dependencies.
+- Breaking existing tests.
+
+---
+
+# 20. Testing and verification
+
+Do not claim that a feature works simply because its page renders.
+
+Verify actual user flows.
+
+### Required technical checks
+
+- TypeScript type check.
+- Production build.
+- Existing unit tests.
+- New unit tests.
+- Existing Reports tests.
+- CRM tests.
+- Tasks tests.
+- New HR tests.
+- Inventory tests.
+- Order/delivery tests.
+- AI permission tests.
+- Integration state tests.
+
+### Required browser tests
+
+Verify:
+
+- Every new navigation item.
+- Every major page.
+- Create/edit/delete workflows.
+- Data persistence after reload.
+- Cross-module relationships.
+- AI action approval.
+- Permission-denied behavior.
+- Sidebar collapse and expansion.
+- Profile menu.
+- Sign-out.
+- Plan card.
+- Floating AI assistant.
+- AI minimize/expand.
+- Dark theme.
+- Light theme.
+- English LTR.
+- Arabic RTL.
+- Desktop.
+- Tablet.
+- Mobile.
+
+### Critical regression checks
+
+- Reports still works.
+- Existing CRM still works.
+- Existing Tasks still works.
+- Lead conversion remains correct.
+- Deal → Invoice Draft remains correct.
+- Task dependencies still prevent cycles.
+- Existing invoice and expense screens remain intact.
+- No sidebar/header overlap.
+- No horizontal overflow.
+- No console errors.
+- No inconsistent KPI values.
+
+### End-to-end acceptance test
+
+The entire demo must support this journey:
+
+**Customer message → CRM lead → Contact → Deal → Project/Order → Invoice → Inventory → Employee task → Delivery → Customer update → Financial report → AI business summary.**
+
+The journey must preserve the correct record relationships throughout.
+
+---
+
+# 21. Implementation order
+
+Implement the project in logical phases. Inspect and verify each phase before continuing.
+
+**Phase 1 — Foundation**
+- Inspect current architecture.
+- Extend shared types and repository.
+- Establish common business entities.
+- Add new navigation.
+- Build sidebar collapse.
+- Fix profile, sign-out, and plan card.
+- Establish new shared UI patterns.
+
+**Phase 2 — Social**
+- Social accounts.
+- Unified inbox.
+- Conversation management.
+- Templates.
+- Opt-in/opt-out.
+- CRM integration.
+- Social publishing.
+- Campaigns.
+
+**Phase 3 — HRMS**
+- Employees.
+- Roles and permissions.
+- Attendance.
+- Geofencing demo.
+- Shifts.
+- Leave requests.
+- Approvals.
+- Performance.
+
+**Phase 4 — Inventory and operations**
+- Product catalog extension.
+- Inventory.
+- Stock movements.
+- Orders.
+- Fulfillment.
+- Deliveries.
+- Tracking page.
+
+**Phase 5 — AI Intelligence**
+- Provider connections.
+- Agent builder.
+- Roles and objectives.
+- Tool/action registry.
+- Approval workflows.
+- AI history.
+- Floating assistant.
+- Context-aware AI actions.
+
+**Phase 6 — Integrations**
+- Integration catalog.
+- REST API configuration.
+- Webhooks.
+- Sync rules.
+- Integration health.
+
+**Phase 7 — Command Center and Reports**
+- Unified business dashboard.
+- Cross-module KPIs.
+- Business priorities.
+- Expanded Reports.
+- AI summaries.
+- Drill-down navigation.
+
+**Phase 8 — Full demo and QA**
+- Seed all related data.
+- Implement all end-to-end scenarios.
+- Run automated tests.
+- Run browser verification.
+- Fix discovered issues.
+- Verify mobile and RTL.
+- Produce final completion report.
+
+Do not stop after Phase 1 or create empty pages for later phases.
+
+Continue until every phase has a functional implementation or a clearly documented limitation.
+
+---
+
+# 22. Final product acceptance criteria
+
+The final Raqimo demo is accepted only when:
+
+1. Every major module has a complete user experience.
+2. Every major screen has working interactions.
+3. Every module uses shared business data.
+4. Social conversations connect to CRM.
+5. HR connects to tasks and projects.
+6. Inventory connects to orders and deliveries.
+7. Orders connect to customers and invoices.
+8. AI can understand business context and propose authorized actions.
+9. AI actions have proper approval and audit workflows.
+10. Integrations have realistic configuration and health interfaces.
+11. Command Center reflects the entire business.
+12. Reports analyze all relevant modules.
+13. The floating AI assistant works across the application.
+14. Sidebar collapse, profile, sign-out, and plan card work correctly.
+15. Existing Raqimo CRM, Tasks, and Reports are not broken.
+16. Arabic RTL and English LTR work.
+17. Dark and light themes work.
+18. Mobile layouts work.
+19. The complete demo scenario can be executed from start to finish.
+20. No fake real integrations or misleading success states are presented as production functionality.
+
+---
+
+# 23. Final deliverables
+
+When implementation is complete, provide:
+
+1. A complete list of created and modified files.
+2. A summary of each implemented module.
+3. A list of cross-module relationships.
+4. A list of implemented demo scenarios.
+5. Unit test results.
+6. Type-check results.
+7. Build results.
+8. Browser verification results.
+9. Screenshots of all major modules.
+10. Known limitations.
+11. Real backend/API work still required.
+12. External accounts, credentials, Meta App Review, and permissions required for genuine integrations.
+13. A clear distinction between functional demo behavior and real external integrations.
+
+Do not claim that Meta, OpenAI, Claude, Gemini, GPS, maps, payment systems, or external APIs are genuinely connected unless they have actually been configured and verified.
+
+---
+
+# 24. Product philosophy
+
+Raqimo must not feel like a collection of unrelated SaaS modules.
+
+It must feel like one intelligent business operating system.
+
+The customer message should be connected to the customer record.
+
+The customer record should be connected to the deal.
+
+The deal should be connected to the project or order.
+
+The order should be connected to inventory, fulfillment, delivery, and finance.
+
+The employee should be connected to the tasks and operations they perform.
+
+The AI agent should understand all authorized business context and help the owner take the next action.
+
+The Command Center should make the entire business understandable at a glance.
+
+**Build Raqimo as a system that doesn't just store business information—it connects the information, explains what is happening, identifies what needs attention, and helps the business owner execute the next action safely.**
+
+Make it distinctive, premium, intuitive, and genuinely useful.
+
+Start by inspecting the existing implementation. Then build, test, fix, and verify the complete product. Do not stop at a visual prototype.

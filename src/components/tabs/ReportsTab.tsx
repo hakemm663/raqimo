@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Sparkles,
   RefreshCw,
@@ -9,16 +9,13 @@ import {
   Package,
   Timer,
   Wallet,
-  AlertCircle,
   Pencil,
   Check,
   X,
   BarChart2,
   LineChart as LineChartIcon,
   Layers,
-  Sliders,
-  ShieldAlert,
-  CheckCircle,
+  ArrowUpRight,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -37,28 +34,11 @@ import {
   Legend,
   CartesianGrid,
 } from "recharts";
-import {
-  HomeReport,
-  ProductReportItem,
-  CustomerReportItem,
-  ExpenseCategoryItem,
-  AgingBucket,
-  SpeedReport,
-  AiAudit,
-  PeriodKey,
-} from "../../types";
-import {
-  raqimoApi,
-  FALLBACK_REPORTS,
-  FALLBACK_PRODUCTS,
-  FALLBACK_CUSTOMERS,
-  FALLBACK_CATEGORIES,
-  FALLBACK_AGING,
-  FALLBACK_SPEED,
-  FALLBACK_AUDIT,
-} from "../../lib/api";
+import { PeriodKey } from "../../types";
+import { useWorkspace } from "../../context/WorkspaceContext";
 import {
   alignTrendData,
+  computeLiveFinancialReport,
   getChartThemeColors,
   formatMoney,
   formatChange,
@@ -91,95 +71,44 @@ const AGING_ORDER = ["90_plus", "61_90", "31_60", "1_30", "not_due", "no_due_dat
 
 export const ReportsTab: React.FC<ReportsTabProps> = ({ isDark, language }) => {
   const isAr = language === "ar";
+  const { data, todayISO, setActiveSection, pushToast } = useWorkspace();
+
   const [period, setPeriod] = useState<PeriodKey>("quarter");
-  const [loading, setLoading] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
-  const [homeReport, setHomeReport] = useState<HomeReport | null>(FALLBACK_REPORTS["quarter"]);
-  const [products, setProducts] = useState<ProductReportItem[]>(FALLBACK_PRODUCTS);
-  const [customers, setCustomers] = useState<CustomerReportItem[]>(FALLBACK_CUSTOMERS);
-  const [categories, setCategories] = useState<ExpenseCategoryItem[]>(FALLBACK_CATEGORIES);
-  const [aging, setAging] = useState<AgingBucket[]>(FALLBACK_AGING);
-  const [speed, setSpeed] = useState<SpeedReport | null>(FALLBACK_SPEED);
-  const [audit, setAudit] = useState<AiAudit | null>(FALLBACK_AUDIT);
-  const [budget, setBudget] = useState<number | null>(1000);
-
-  // QA Evidence & Bug Report Mode Toggle
-  // When false: "Fixed Mode" (properly aligned columns, high contrast labels in dark and white mode)
-  // When true: "Before Fix Mode" (recreates the exact buggy state: 400px wide bars or 323 squished columns, hidden text in white mode)
-  const [showOriginalBuggyView, setShowOriginalBuggyView] = useState(false);
-
-  // Visualization container type: "bar" | "line" | "area"
   const [chartType, setChartType] = useState<"bar" | "line" | "area">("bar");
+  const [budget, setBudget] = useState<number>(1000);
+  const [editingBudget, setEditingBudget] = useState(false);
+  const [budgetInput, setBudgetInput] = useState("1000");
+  const [recalcTick, setRecalcTick] = useState(0);
 
   const colors = useMemo(() => getChartThemeColors(isDark), [isDark]);
 
-  const loadData = async (isManualRefresh = false) => {
-    if (isManualRefresh) setRefreshing(true);
-    else setLoading(true);
+  const liveBundle = useMemo(
+    () => computeLiveFinancialReport(data, period, todayISO),
+    [data, period, todayISO, recalcTick]
+  );
 
-    try {
-      const [homeData, prodData, custData, catData, agingData, speedData, auditData] =
-        await Promise.all([
-          raqimoApi.getHomeReport(period),
-          raqimoApi.getTopProducts(period),
-          raqimoApi.getTopCustomers(period),
-          raqimoApi.getExpensesByCategory(period),
-          raqimoApi.getReceivablesAging(),
-          raqimoApi.getCollectionSpeed(period),
-          raqimoApi.getAiAudit(),
-        ]);
+  const { homeReport, products, customers, categories, aging, speed, audit, fxDisclosure } =
+    liveBundle;
+  const fxDisclosureEn =
+    fxDisclosure.convertedNonReportingCount > 0
+      ? `Figures normalized to ${fxDisclosure.reportingCurrency} (1 USD = ${fxDisclosure.fxRateFromUSD} ${fxDisclosure.reportingCurrency}). ${fxDisclosure.convertedNonReportingCount} multi-currency record(s) converted.`
+      : `All figures reported live in ${fxDisclosure.reportingCurrency} (1 USD = ${fxDisclosure.fxRateFromUSD} ${fxDisclosure.reportingCurrency}).`;
+  const fxDisclosureAr =
+    fxDisclosure.convertedNonReportingCount > 0
+      ? `تم توحيد جميع الأرقام بعملة ${fxDisclosure.reportingCurrency} (1 USD = ${fxDisclosure.fxRateFromUSD} ${fxDisclosure.reportingCurrency}) مع تحويل ${fxDisclosure.convertedNonReportingCount} سجل/سجلات بعملات أخرى.`
+      : `جميع الأرقام معروضة مباشرة بعملة ${fxDisclosure.reportingCurrency} (1 USD = ${fxDisclosure.fxRateFromUSD} ${fxDisclosure.reportingCurrency}).`;
 
-      setHomeReport(homeData);
-      setProducts(prodData);
-      setCustomers(custData);
-      setCategories(catData);
-      setAging(agingData);
-      setSpeed(speedData);
-      setAudit(auditData);
-    } catch (e) {
-      console.error("[ReportsTab] Error loading reports", e);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  };
+  const periodLabel = PERIODS.find((p) => p.key === period) || PERIODS[1];
 
-  useEffect(() => {
-    loadData();
-  }, [period]);
-
-  const periodLabel = PERIODS.find((p) => p.key === period) || PERIODS[0];
-
-  // Raw vs Aligned Trend Data
   const chartData = useMemo(() => {
-    if (!homeReport?.trend) return [];
-
-    if (showOriginalBuggyView) {
-      // Original unaligned data (replicates the bugs shown in user screenshots)
-      return homeReport.trend.map((t) => ({
-        name:
-          homeReport.period.granularity === "month"
-            ? new Date(`${t.date}T12:00:00Z`).toLocaleDateString(isAr ? "ar-EG" : "en-GB", {
-                month: "short",
-                year: period === "all" ? "2-digit" : undefined,
-                timeZone: "UTC",
-              })
-            : String(Number(t.date.slice(8, 10))),
-        date: t.date,
-        income: Number(t.income || 0),
-        expenses: Number(t.expenses || 0),
-        net: Number(t.income || 0) - Number(t.expenses || 0),
-      }));
-    }
-
-    // Fixed & properly aligned data
+    if (!homeReport.trend || homeReport.trend.length === 0) return [];
     return alignTrendData(
       homeReport.trend,
       period,
       homeReport.period?.granularity || "month",
       isAr
     );
-  }, [homeReport, period, isAr, showOriginalBuggyView]);
+  }, [homeReport, period, isAr]);
 
   const agingRows = useMemo(() => {
     return (aging || [])
@@ -198,95 +127,70 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ isDark, language }) => {
     }));
   }, [categories, isAr]);
 
-  const currencyCode = homeReport?.currency_code || "USD";
+  const currencyCode = homeReport.currency_code || "USD";
+
+  const handleSaveBudget = () => {
+    const val = Number(budgetInput);
+    if (Number.isFinite(val) && val > 0) {
+      setBudget(val);
+      pushToast(isAr ? "تم تحديث ميزانية المصروفات" : "Monthly expense budget updated", formatMoney(val, currencyCode, isAr));
+    }
+    setEditingBudget(false);
+  };
 
   return (
     <div className="space-y-5 pb-12 max-w-7xl mx-auto px-1 sm:px-2">
-      {/* Evidence & Bug Fix Toolbar */}
-      <div className="p-3.5 rounded-3xl bg-[#0F0F0F] border border-white/10 flex flex-wrap items-center justify-between gap-3 shadow-lg">
-        <div className="flex items-center gap-2">
-          <div className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400">
-            <Sliders className="w-4 h-4" />
-          </div>
-          <div>
-            <div className="text-xs font-bold text-white flex items-center gap-2">
-              <span>{isAr ? "لوحة تقرير الأخطاء وتوثيق الحل" : "Bug Report & Evidence Panel"}</span>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                showOriginalBuggyView ? "bg-rose-500/20 text-rose-300 border border-rose-500/30" : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-              }`}>
-                {showOriginalBuggyView ? (isAr ? "الوضع السابق (أخطاء الأعمدة والتباين)" : "BEFORE Fix (Buggy Columns & Text)") : (isAr ? "الوضع المصحح (أعمدة متناسقة وتباين فائق)" : "AFTER Fix (Proper Alignment & Contrast)")}
-              </span>
-            </div>
-            <p className="text-[11px] text-white/60">
-              {showOriginalBuggyView
-                ? (isAr ? "يعرض الأخطاء الأصلية: أعمدة ضخمة أو مئات الأشهر الفارغة وإخفاء نصوص المحاور في الوضع الفاتح." : "Displays original defects: unconstrained columns, 300+ empty months, and invisible white-mode text.")
-                : (isAr ? "تم تطبيق حلول Chart.js: ضبط أحجام الأعمدة، وضوح التباين للأشهر والمبالغ، واستجابة كاملة للشبكة." : "Fixed with responsive container discipline: bounded bar widths, high-contrast axis text, and multi-graph views.")}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          {/* Toggle Before/After */}
-          <button
-            onClick={() => setShowOriginalBuggyView(!showOriginalBuggyView)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
-              showOriginalBuggyView
-                ? "bg-rose-500/20 border-rose-500/50 text-rose-200 hover:bg-rose-500/30"
-                : "bg-emerald-500/20 border-emerald-500/50 text-emerald-200 hover:bg-emerald-500/30"
-            }`}
-          >
-            {showOriginalBuggyView ? <ShieldAlert className="w-3.5 h-3.5 text-rose-400" /> : <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />}
-            <span>{showOriginalBuggyView ? (isAr ? "العودة للحل النهائي" : "Switch to Fixed Mode") : (isAr ? "معاينة الخطأ السابق" : "Simulate Before Bug")}</span>
-          </button>
-
-          {/* Refresh button */}
-          <button
-            onClick={() => loadData(true)}
-            disabled={refreshing}
-            className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/10 transition-colors cursor-pointer"
-            title={isAr ? "تحديث البيانات" : "Refresh live data"}
-            aria-label="Refresh data"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-cyan-400" : ""}`} />
-          </button>
-        </div>
-      </div>
-
       {/* Reports Header & Period Tabs */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h2 className="text-xl font-black text-white tracking-tight">
-            {isAr ? "التقارير" : "Reports"}
+            {isAr ? "التقارير المالية الحية" : "Reports"}
           </h2>
           <span className="text-xs text-white/60">
-            {isAr ? "كيف يسير عملك — بالأرقام الحقيقية" : "How your business is doing — from your real numbers"}
+            {isAr
+              ? "محسوبة مباشرةً من الفواتير والطلبات والمصروفات الفعلية في مساحة العمل"
+              : "How your business is doing — computed live from workspace invoices, orders & expenses"}
           </span>
         </div>
 
-        {/* Period Selector Pills matching screenshot */}
-        <div className="flex gap-1.5 flex-wrap p-1 rounded-full bg-white/5 border border-white/5" role="tablist">
-          {PERIODS.map((p) => {
-            const isSelected = period === p.key;
-            return (
-              <button
-                key={p.key}
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => setPeriod(p.key)}
-                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  isSelected
-                    ? "bg-emerald-500 text-black font-extrabold shadow-sm scale-[1.02]"
-                    : "text-white/70 hover:text-white hover:bg-white/5"
-                }`}
-              >
-                {isAr ? p.ar : p.en}
-              </button>
-            );
-          })}
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex gap-1.5 flex-wrap p-1 rounded-full bg-white/5 border border-white/5" role="tablist">
+            {PERIODS.map((p) => {
+              const isSelected = period === p.key;
+              return (
+                <button
+                  key={p.key}
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setPeriod(p.key)}
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    isSelected
+                      ? "bg-emerald-500 text-black font-extrabold shadow-sm scale-[1.02]"
+                      : "text-white/70 hover:text-white hover:bg-white/5"
+                  }`}
+                >
+                  {isAr ? p.ar : p.en}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setRecalcTick((t) => t + 1);
+              pushToast(isAr ? "تمت مزامنة الأرقام الحية" : "Live report figures synced");
+            }}
+            className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/10 transition-colors cursor-pointer"
+            title={isAr ? "تحديث الأرقام الحية" : "Recalculate from workspace"}
+            aria-label={isAr ? "تحديث الأرقام الحية" : "Recalculate from workspace"}
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
 
-      {/* This month/quarter in brief (AI summary card) */}
+      {/* Period in brief (Live summary card) */}
       <section className="p-5 rounded-3xl bg-[#0F0F0F] border border-white/5 space-y-3 relative overflow-hidden transition-colors shadow-sm">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -297,30 +201,31 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ isDark, language }) => {
               <h3 className="text-xs font-bold text-emerald-400">
                 {isAr ? `${periodLabel.ar} باختصار` : `${periodLabel.en} in brief`}
               </h3>
-              <p className="text-[10px] text-white/50">{isAr ? "من أرقامك الفعلية" : "From your actual numbers"}</p>
+              <p className="text-[10px] text-white/50">
+                {isAr ? "ملخص فوري من السجلات المحاسبية الحية" : "From your live workspace ledger"}
+              </p>
             </div>
           </div>
           <button
-            onClick={() => loadData(true)}
-            className="p-1.5 rounded-xl text-white/40 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
-            aria-label="Refresh AI brief"
+            type="button"
+            onClick={() => setActiveSection("finance-analytics")}
+            className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-cyan-400 flex items-center gap-1 cursor-pointer"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
+            <span>{isAr ? "تحليلات الأعمال" : "Open Analytics BI"}</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
         <div className="space-y-1.5 pt-1">
           <p className="text-sm font-black text-white">
-            {isAr ? (audit?.headline.ar || "حافظت على 11,600 دولار") : (audit?.headline.en || "You kept USD 11,600 this month")}
+            {isAr ? audit.headline.ar : audit.headline.en}
           </p>
           <p className="text-xs text-white/70 leading-relaxed">
-            {isAr
-              ? (audit?.summary.ar || "تم تحصيل 34% من إجمالي الفواتير الصادرة، ولديك 23,200 دولار مستحقة عبر فاتورة واحدة.")
-              : (audit?.summary.en || "You've collected 34% of what you billed, and you're owed USD 23,200 across 1 invoice(s).")}
+            {isAr ? audit.summary.ar : audit.summary.en}
           </p>
 
           <ol className="space-y-2 pt-2">
-            {(audit?.actions || []).map((action, i) => (
+            {audit.actions.map((action, i) => (
               <li key={i} className="flex items-center gap-2.5 text-xs text-white/80">
                 <span className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-400 font-bold text-[10px] flex items-center justify-center shrink-0">
                   {i + 1}
@@ -332,77 +237,103 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ isDark, language }) => {
         </div>
       </section>
 
-      {/* 4 Headline KPI Cards matching screenshot */}
+      {/* 4 Headline KPI Cards (Clickable Drilldowns) */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Sales */}
-        <div className="p-4 rounded-3xl bg-[#0F0F0F] border border-white/5 transition-colors shadow-sm">
-          <div className="text-[11px] font-bold text-white/60">{isAr ? "المبيعات" : "Sales"}</div>
-          <div className="text-[10px] text-white/40">{isAr ? "فواتير صدرت" : "Invoices issued"}</div>
-          <div className="mt-2 text-xl font-black text-white font-mono">
-            {formatMoney(homeReport?.invoiced ?? 35200, currencyCode, isAr)}
+        <button
+          type="button"
+          onClick={() => setActiveSection("invoices")}
+          className="text-start p-4 rounded-3xl bg-[#0F0F0F] border border-white/5 hover:border-cyan-500/40 transition-colors shadow-sm cursor-pointer group"
+        >
+          <div className="flex items-center justify-between">
+            <div className="text-[11px] font-bold text-white/60">{isAr ? "المبيعات" : "Sales"}</div>
+            <ArrowUpRight className="w-3.5 h-3.5 text-white/40 group-hover:text-cyan-400 transition-colors" />
           </div>
-          {homeReport?.invoiced_change_pct != null && (
+          <div className="text-[10px] text-white/40">{isAr ? "فواتير صدرت (غير ملغاة)" : "Invoices issued (excl. void)"}</div>
+          <div className="mt-2 text-xl font-black text-white font-mono">
+            {formatMoney(homeReport.invoiced, currencyCode, isAr)}
+          </div>
+          {homeReport.invoiced_change_pct != null && (
             <div className="mt-1 text-[10px] font-bold text-emerald-400 flex items-center gap-1">
               <TrendingUp className="w-3 h-3" />
               <span>{formatChange(homeReport.invoiced_change_pct)}</span>
             </div>
           )}
-        </div>
+        </button>
 
         {/* Money received */}
-        <div className="p-4 rounded-3xl bg-[#0F0F0F] border border-white/5 transition-colors shadow-sm">
-          <div className="text-[11px] font-bold text-white/60">{isAr ? "المبالغ المحصلة" : "Money received"}</div>
+        <button
+          type="button"
+          onClick={() => setActiveSection("invoices")}
+          className="text-start p-4 rounded-3xl bg-[#0F0F0F] border border-white/5 hover:border-emerald-500/40 transition-colors shadow-sm cursor-pointer group"
+        >
+          <div className="flex items-center justify-between">
+            <div className="text-[11px] font-bold text-white/60">{isAr ? "المبالغ المحصلة" : "Money received"}</div>
+            <ArrowUpRight className="w-3.5 h-3.5 text-white/40 group-hover:text-emerald-400 transition-colors" />
+          </div>
           <div className="text-[10px] text-white/40">{isAr ? "مدفوعات فعلية" : "Actual payments"}</div>
           <div className="mt-2 text-xl font-black text-white font-mono">
-            {formatMoney(homeReport?.collected ?? 12000, currencyCode, isAr)}
+            {formatMoney(homeReport.collected, currencyCode, isAr)}
           </div>
-          {homeReport?.collected_change_pct != null && (
+          {homeReport.collected_change_pct != null && (
             <div className="mt-1 text-[10px] font-bold text-emerald-400 flex items-center gap-1">
               <TrendingUp className="w-3 h-3" />
               <span>{formatChange(homeReport.collected_change_pct)}</span>
             </div>
           )}
-        </div>
+        </button>
 
         {/* Expenses */}
-        <div className="p-4 rounded-3xl bg-[#0F0F0F] border border-white/5 transition-colors shadow-sm">
-          <div className="text-[11px] font-bold text-white/60">{isAr ? "المصروفات" : "Expenses"}</div>
+        <button
+          type="button"
+          onClick={() => setActiveSection("expenses")}
+          className="text-start p-4 rounded-3xl bg-[#0F0F0F] border border-white/5 hover:border-rose-500/40 transition-colors shadow-sm cursor-pointer group"
+        >
+          <div className="flex items-center justify-between">
+            <div className="text-[11px] font-bold text-white/60">{isAr ? "المصروفات" : "Expenses"}</div>
+            <ArrowUpRight className="w-3.5 h-3.5 text-white/40 group-hover:text-rose-400 transition-colors" />
+          </div>
           <div className="text-[10px] text-white/40">{isAr ? "ما أنفقته" : "What you spent"}</div>
           <div className="mt-2 text-xl font-black text-white font-mono">
-            {formatMoney(homeReport?.expenses ?? 400, currencyCode, isAr)}
+            {formatMoney(homeReport.expenses, currencyCode, isAr)}
           </div>
-          {homeReport?.expenses_change_pct != null && (
+          {homeReport.expenses_change_pct != null && (
             <div className="mt-1 text-[10px] font-bold text-rose-400 flex items-center gap-1">
               <TrendingDown className="w-3 h-3" />
               <span>{formatChange(homeReport.expenses_change_pct)}</span>
             </div>
           )}
-        </div>
+        </button>
 
         {/* Net cash */}
-        <div className="p-4 rounded-3xl bg-[#0F0F0F] border border-white/5 transition-colors shadow-sm">
-          <div className="text-[11px] font-bold text-white/60">{isAr ? "صافي النقد" : "Net cash"}</div>
+        <button
+          type="button"
+          onClick={() => setActiveSection("ops-orders")}
+          className="text-start p-4 rounded-3xl bg-[#0F0F0F] border border-white/5 hover:border-cyan-500/40 transition-colors shadow-sm cursor-pointer group"
+        >
+          <div className="flex items-center justify-between">
+            <div className="text-[11px] font-bold text-white/60">{isAr ? "صافي النقد" : "Net cash"}</div>
+            <ArrowUpRight className="w-3.5 h-3.5 text-white/40 group-hover:text-cyan-400 transition-colors" />
+          </div>
           <div className="text-[10px] text-white/40">{isAr ? "المحصل − المصروفات" : "Received − expenses"}</div>
           <div className="mt-2 text-xl font-black text-white font-mono">
-            {formatMoney(homeReport?.net_cash ?? 11600, currencyCode, isAr)}
+            {formatMoney(homeReport.net_cash, currencyCode, isAr)}
           </div>
-          {homeReport?.net_cash_change_pct != null && (
+          {homeReport.net_cash_change_pct != null && (
             <div className="mt-1 text-[10px] font-bold text-emerald-400 flex items-center gap-1">
               <TrendingUp className="w-3 h-3" />
               <span>{formatChange(homeReport.net_cash_change_pct)}</span>
             </div>
           )}
-        </div>
+        </button>
       </section>
 
-      {/* Currency & exclusions note */}
+      {/* Live FX conversion disclosure */}
       <p className="text-[11px] text-white/60 px-1 -mt-2">
-        {isAr
-          ? `الأرقام بعملة ${currencyCode} فقط. 4 فواتير بعملات أخرى غير محسوبة هنا.`
-          : `Figures are in ${currencyCode} only. 4 invoice(s) in other currencies aren't included.`}
+        {isAr ? fxDisclosureAr : fxDisclosureEn}
       </p>
 
-      {/* ── Main Data Visualization: Money In vs Money Out ────────────────── */}
+      {/* Main Data Visualization: Money In vs Money Out */}
       <section className="p-5 rounded-3xl bg-[#0F0F0F] border border-white/5 space-y-4 transition-colors shadow-sm">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
@@ -412,15 +343,15 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ isDark, language }) => {
               <span className="text-white/60 font-medium">{isAr ? periodLabel.ar : periodLabel.en}</span>
             </h3>
             <p className="text-[10px] text-white/50 mt-0.5">
-              {showOriginalBuggyView
-                ? (isAr ? "⚠️ وضع الخطأ: الأعمدة متمددة وغير متناسقة، والنصوص خفية في الوضع الفاتح" : "⚠️ Simulating bug: Unbounded columns, zero padding, and invisible light mode text")
-                : (isAr ? "تم الإصلاح: أعمدة متناسقة، نصوص واضحة ومقروءة في النمطين الداكن والفاتح" : "Fixed: Responsive containers, proper column thickness, and accessible contrast")}
+              {isAr
+                ? "مقارنة الإيرادات المحصلة مقابل المصروفات التشغيلية عبر الفترات"
+                : "Cash collected vs. operating expenses across aligned reporting intervals"}
             </p>
           </div>
 
-          {/* Graph view toggles (Bar / Line / Area) */}
           <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-white/5 border border-white/5">
             <button
+              type="button"
               onClick={() => setChartType("bar")}
               className={`p-1.5 px-2.5 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
                 chartType === "bar"
@@ -433,6 +364,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ isDark, language }) => {
               <span className="hidden sm:inline">{isAr ? "أعمدة" : "Bar"}</span>
             </button>
             <button
+              type="button"
               onClick={() => setChartType("line")}
               className={`p-1.5 px-2.5 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
                 chartType === "line"
@@ -445,6 +377,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ isDark, language }) => {
               <span className="hidden sm:inline">{isAr ? "خطي" : "Line"}</span>
             </button>
             <button
+              type="button"
               onClick={() => setChartType("area")}
               className={`p-1.5 px-2.5 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
                 chartType === "area"
@@ -459,12 +392,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ isDark, language }) => {
           </div>
         </div>
 
-        {/* Chart Container */}
-        {loading ? (
-          <div className="h-64 rounded-2xl bg-white/5 animate-pulse flex items-center justify-center text-xs text-white/40">
-            {isAr ? "جارٍ تحميل التحليلات..." : "Loading analytics..."}
-          </div>
-        ) : chartData.length === 0 ? (
+        {chartData.length === 0 ? (
           <div className="h-64 rounded-2xl bg-white/5 flex items-center justify-center text-xs text-white/50">
             {isAr ? "لا حركة في هذه الفترة بعد." : "No money moved in this period yet."}
           </div>
@@ -475,42 +403,25 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ isDark, language }) => {
                 <BarChart
                   data={chartData}
                   margin={{ top: 12, right: 16, left: -10, bottom: 4 }}
-                  // In fixed mode, constrain max bar size so single/double bars don't take up the whole screen!
-                  barCategoryGap={showOriginalBuggyView ? 0 : "25%"}
-                  barGap={showOriginalBuggyView ? 0 : 4}
+                  barCategoryGap="25%"
+                  barGap={4}
                 >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    stroke={showOriginalBuggyView ? "rgba(255,255,255,0.02)" : colors.gridLine}
-                  />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={colors.gridLine} />
                   <XAxis
                     dataKey="name"
-                    tick={{
-                      fontSize: 10,
-                      fontWeight: 600,
-                      // FIXED TEXT CONTRAST: In light mode, uses deep slate #334155; in dark mode, uses #CBD5E1.
-                      // If simulating before bug: uses hardcoded white rgba(255,255,255,0.4) which disappears in white mode!
-                      fill: showOriginalBuggyView ? "rgba(255,255,255,0.4)" : colors.axisText,
-                    }}
+                    tick={{ fontSize: 10, fontWeight: 600, fill: colors.axisText }}
                     axisLine={false}
                     tickLine={false}
                     interval={chartData.length > 20 ? "preserveStartEnd" : 0}
                   />
                   <YAxis
-                    tick={{
-                      fontSize: 9,
-                      fontWeight: 600,
-                      fill: showOriginalBuggyView ? "rgba(255,255,255,0.4)" : colors.axisText,
-                    }}
+                    tick={{ fontSize: 9, fontWeight: 600, fill: colors.axisText }}
                     axisLine={false}
                     tickLine={false}
                     tickFormatter={(v) => (Math.abs(v) >= 1000 ? `${Math.round(v / 1000)}k` : String(v))}
                   />
                   <Tooltip
-                    cursor={{
-                      fill: isDark ? "rgba(255,255,255,0.04)" : "rgba(15,23,42,0.04)",
-                    }}
+                    cursor={{ fill: isDark ? "rgba(255,255,255,0.04)" : "rgba(15,23,42,0.04)" }}
                     contentStyle={{
                       backgroundColor: colors.tooltipBg,
                       borderColor: colors.tooltipBorder,
@@ -535,26 +446,11 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ isDark, language }) => {
                       </span>
                     )}
                   />
-                  <Bar
-                    dataKey="expenses"
-                    fill={colors.expenseBar}
-                    radius={[4, 4, 0, 0]}
-                    // Fixed max bar size so bar is never 400px wide!
-                    maxBarSize={showOriginalBuggyView ? undefined : 32}
-                  />
-                  <Bar
-                    dataKey="income"
-                    fill={colors.incomeBar}
-                    radius={[4, 4, 0, 0]}
-                    // Fixed max bar size
-                    maxBarSize={showOriginalBuggyView ? undefined : 32}
-                  />
+                  <Bar dataKey="expenses" fill={colors.expenseBar} radius={[4, 4, 0, 0]} maxBarSize={32} />
+                  <Bar dataKey="income" fill={colors.incomeBar} radius={[4, 4, 0, 0]} maxBarSize={32} />
                 </BarChart>
               ) : chartType === "line" ? (
-                <LineChart
-                  data={chartData}
-                  margin={{ top: 12, right: 16, left: -10, bottom: 4 }}
-                >
+                <LineChart data={chartData} margin={{ top: 12, right: 16, left: -10, bottom: 4 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={colors.gridLine} />
                   <XAxis
                     dataKey="name"
@@ -608,10 +504,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ isDark, language }) => {
                   />
                 </LineChart>
               ) : (
-                <AreaChart
-                  data={chartData}
-                  margin={{ top: 12, right: 16, left: -10, bottom: 4 }}
-                >
+                <AreaChart data={chartData} margin={{ top: 12, right: 16, left: -10, bottom: 4 }}>
                   <defs>
                     <linearGradient id="colorIncome" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor={colors.incomeBar} stopOpacity={0.35} />
@@ -696,18 +589,18 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ isDark, language }) => {
 
           <div className="grid grid-cols-3 gap-3 text-center">
             <div className="p-3 rounded-2xl bg-[#0A0A0A] border border-white/5">
-              <div className="text-lg font-black text-white font-mono">{homeReport?.collection_rate ?? 34}%</div>
+              <div className="text-lg font-black text-white font-mono">{homeReport.collection_rate}%</div>
               <div className="text-[10px] text-white/50 mt-0.5">{isAr ? "نسبة التحصيل" : "Collected of billed"}</div>
             </div>
             <div className="p-3 rounded-2xl bg-[#0A0A0A] border border-white/5">
               <div className="text-lg font-black text-white font-mono">
-                {speed?.avg_days != null ? `${speed.avg_days} ${isAr ? "يوم" : "d"}` : "3 d"}
+                {speed.avg_days != null ? `${speed.avg_days} ${isAr ? "يوم" : "d"}` : "—"}
               </div>
               <div className="text-[10px] text-white/50 mt-0.5">{isAr ? "متوسط أيام السداد" : "Avg. days to pay"}</div>
             </div>
             <div className="p-3 rounded-2xl bg-[#0A0A0A] border border-white/5">
               <div className="text-lg font-black text-white font-mono">
-                {speed ? `${speed.on_time_count}/${speed.paid_invoice_count}` : "1/1"}
+                {`${speed.on_time_count}/${speed.paid_invoice_count}`}
               </div>
               <div className="text-[10px] text-white/50 mt-0.5">{isAr ? "سُددت في موعدها" : "Paid on time"}</div>
             </div>
@@ -715,8 +608,8 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ isDark, language }) => {
 
           <p className="text-[11px] text-white/60">
             {isAr
-              ? `محسوبة من ${speed?.paid_invoice_count ?? 1} فاتورة سُددت بالكامل في هذه الفترة.`
-              : `Based on ${speed?.paid_invoice_count ?? 1} invoice(s) fully paid in this period.`}
+              ? `محسوبة من ${speed.paid_invoice_count} فاتورة سُددت بالكامل في هذه الفترة.`
+              : `Based on ${speed.paid_invoice_count} invoice(s) fully paid in this period.`}
           </p>
         </section>
 
@@ -729,24 +622,18 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ isDark, language }) => {
               </div>
               <div>
                 <h3 className="text-sm font-bold text-white">{isAr ? "المستحق لك الآن" : "Owed to you right now"}</h3>
-                <p className="text-[10px] text-white/50">{isAr ? "المبالغ غير المحصلة" : "Outstanding receivables"}</p>
+                <p className="text-[10px] text-white/50">{isAr ? "تعمير الذمم المدينة" : "Outstanding receivables aging"}</p>
               </div>
             </div>
             <span className="text-sm font-black text-white font-mono">
-              {formatMoney(owedTotal || 23200, currencyCode, isAr)}
+              {formatMoney(owedTotal, currencyCode, isAr)}
             </span>
           </div>
 
           <div className="space-y-2.5">
             {agingRows.length === 0 ? (
-              <div className="p-3 rounded-2xl bg-[#0A0A0A] border border-white/5 space-y-1">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-emerald-400">{isAr ? "لم يحن موعده" : "Not due yet"}</span>
-                  <span className="font-bold text-white font-mono">$23,200.00 · 1</span>
-                </div>
-                <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
-                  <div className="h-full rounded-full bg-emerald-400" style={{ width: "100%" }} />
-                </div>
+              <div className="p-4 rounded-2xl bg-[#0A0A0A] border border-white/5 text-center text-xs text-emerald-400 font-bold">
+                {isAr ? "لا توجد ذمم مدينة مستحقة حالياً" : "All issued invoices are settled."}
               </div>
             ) : (
               agingRows.map((a) => {
@@ -757,7 +644,8 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ isDark, language }) => {
                     <div className="flex items-center justify-between text-xs">
                       <span className={`font-bold ${m.text}`}>{isAr ? m.ar : m.en}</span>
                       <span className="font-bold text-white font-mono">
-                        {formatMoney(a.amount, currencyCode, isAr)} <span className="text-white/40 font-normal">· {a.invoice_count}</span>
+                        {formatMoney(a.amount, currencyCode, isAr)}{" "}
+                        <span className="text-white/40 font-normal">· {a.invoice_count}</span>
                       </span>
                     </div>
                     <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
@@ -786,25 +674,31 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ isDark, language }) => {
           </div>
 
           <div className="space-y-2.5">
-            {products.map((p, idx) => (
-              <div key={p.product_id || idx} className="p-3 rounded-2xl bg-[#0A0A0A] border border-white/5 space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold flex items-center justify-center shrink-0">
-                      {idx + 1}
-                    </span>
-                    <span className="text-xs font-bold text-white truncate">{p.name}</span>
-                  </div>
-                  <span className="text-xs font-bold text-emerald-400 font-mono shrink-0">
-                    {formatMoney(p.revenue, currencyCode, isAr)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-[10px] text-white/50 px-1">
-                  <span>{isAr ? `الكمية: ${p.quantity}` : `Qty: ${p.quantity}`}</span>
-                  <span>{isAr ? `${p.invoice_count} فاتورة` : `${p.invoice_count} invoice(s)`}</span>
-                </div>
+            {products.length === 0 ? (
+              <div className="p-4 rounded-2xl bg-[#0A0A0A] border border-white/5 text-center text-xs text-white/50">
+                {isAr ? "لا توجد مبيعات أصناف في هذه الفترة." : "No catalog revenue recorded in this period."}
               </div>
-            ))}
+            ) : (
+              products.map((p, idx) => (
+                <div key={p.product_id || idx} className="p-3 rounded-2xl bg-[#0A0A0A] border border-white/5 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold flex items-center justify-center shrink-0">
+                        {idx + 1}
+                      </span>
+                      <span className="text-xs font-bold text-white truncate">{p.name}</span>
+                    </div>
+                    <span className="text-xs font-bold text-emerald-400 font-mono shrink-0">
+                      {formatMoney(p.revenue, currencyCode, isAr)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] text-white/50 px-1">
+                    <span>{isAr ? `الكمية: ${p.quantity}` : `Qty: ${p.quantity}`}</span>
+                    <span>{isAr ? `${p.invoice_count} طلب/فاتورة` : `${p.invoice_count} order/inv(s)`}</span>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </section>
 
@@ -821,28 +715,36 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ isDark, language }) => {
           </div>
 
           <div className="space-y-2.5">
-            {customers.map((c, idx) => (
-              <div key={c.customer_id || idx} className="p-3 rounded-2xl bg-[#0A0A0A] border border-white/5 space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold flex items-center justify-center shrink-0">
-                      {idx + 1}
-                    </span>
-                    <span className="text-xs font-bold text-white truncate">{c.name}</span>
-                  </div>
-                  <span className="text-xs font-bold text-emerald-400 font-mono shrink-0">
-                    {formatMoney(c.invoiced, currencyCode, isAr)}
-                  </span>
-                </div>
-                <div className="text-[10px] text-amber-400 px-1">
-                  {c.outstanding > 0 ? (
-                    isAr ? `متبقٍ ${formatMoney(c.outstanding, currencyCode, isAr)}` : `Still owes ${formatMoney(c.outstanding, currencyCode, isAr)}`
-                  ) : (
-                    <span className="text-emerald-400">{isAr ? "مسدد بالكامل" : "Fully paid"}</span>
-                  )}
-                </div>
+            {customers.length === 0 ? (
+              <div className="p-4 rounded-2xl bg-[#0A0A0A] border border-white/5 text-center text-xs text-white/50">
+                {isAr ? "لا توجد فواتير عملاء في هذه الفترة." : "No customer invoices in this period."}
               </div>
-            ))}
+            ) : (
+              customers.map((c, idx) => (
+                <div key={c.customer_id || idx} className="p-3 rounded-2xl bg-[#0A0A0A] border border-white/5 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold flex items-center justify-center shrink-0">
+                        {idx + 1}
+                      </span>
+                      <span className="text-xs font-bold text-white truncate">{c.name}</span>
+                    </div>
+                    <span className="text-xs font-bold text-emerald-400 font-mono shrink-0">
+                      {formatMoney(c.invoiced, currencyCode, isAr)}
+                    </span>
+                  </div>
+                  <div className="text-[10px] text-amber-400 px-1">
+                    {c.outstanding > 0 ? (
+                      isAr
+                        ? `متبقٍ ${formatMoney(c.outstanding, currencyCode, isAr)}`
+                        : `Still owes ${formatMoney(c.outstanding, currencyCode, isAr)}`
+                    ) : (
+                      <span className="text-emerald-400">{isAr ? "مسدد بالكامل" : "Fully paid"}</span>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </section>
       </div>
@@ -860,30 +762,70 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ isDark, language }) => {
             </div>
           </div>
           <span className="text-sm font-black text-white font-mono">
-            {formatMoney(homeReport?.expenses ?? 400, currencyCode, isAr)}
+            {formatMoney(homeReport.expenses, currencyCode, isAr)}
           </span>
         </div>
 
-        {/* Budget progress bar */}
-        {budget && (
-          <div className="p-3 rounded-2xl bg-[#0A0A0A] border border-white/5 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-white/60">
-                {isAr ? "من ميزانية الشهر" : "of this month's budget"}{" "}
-                <span className="font-bold text-white font-mono">{formatMoney(budget, currencyCode, isAr)}</span>
-              </span>
-              <span className="font-bold text-emerald-400 font-mono">
-                {Math.round(((homeReport?.expenses ?? 400) / budget) * 100)}%
-              </span>
+        {/* Interactive Budget progress bar */}
+        <div className="p-3 rounded-2xl bg-[#0A0A0A] border border-white/5 space-y-2">
+          <div className="flex items-center justify-between text-xs flex-wrap gap-2">
+            <div className="flex items-center gap-2 text-white/60">
+              <span>{isAr ? "من ميزانية المصروفات" : "of expense budget"}</span>
+              {editingBudget ? (
+                <div className="flex items-center gap-1">
+                  <input
+                    type="number"
+                    min="1"
+                    value={budgetInput}
+                    onChange={(e) => setBudgetInput(e.target.value)}
+                    aria-label={isAr ? "قيمة الميزانية" : "Expense budget"}
+                    className="w-24 px-2 py-0.5 rounded-lg bg-white/10 border border-white/15 text-white font-mono text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSaveBudget}
+                    aria-label="Save budget"
+                    className="p-1 rounded-lg bg-emerald-500/20 text-emerald-400 cursor-pointer"
+                  >
+                    <Check className="w-3 h-3" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingBudget(false)}
+                    aria-label="Cancel editing budget"
+                    className="p-1 rounded-lg bg-white/5 text-white/60 cursor-pointer"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBudgetInput(String(budget));
+                    setEditingBudget(true);
+                  }}
+                  className="font-bold text-white font-mono inline-flex items-center gap-1 hover:text-cyan-400 cursor-pointer"
+                  title={isAr ? "تعديل الميزانية" : "Edit budget"}
+                >
+                  <span>{formatMoney(budget, currencyCode, isAr)}</span>
+                  <Pencil className="w-3 h-3 text-white/40" />
+                </button>
+              )}
             </div>
-            <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-emerald-500 transition-all duration-500"
-                style={{ width: `${Math.min(100, Math.round(((homeReport?.expenses ?? 400) / budget) * 100))}%` }}
-              />
-            </div>
+            <span className="font-bold text-emerald-400 font-mono">
+              {budget > 0 ? Math.round((homeReport.expenses / budget) * 100) : 0}%
+            </span>
           </div>
-        )}
+          <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+              style={{
+                width: `${Math.min(100, budget > 0 ? Math.round((homeReport.expenses / budget) * 100) : 0)}%`,
+              }}
+            />
+          </div>
+        </div>
 
         {/* Pie Chart and breakdown */}
         <div className="grid grid-cols-12 gap-4 items-center">
@@ -919,18 +861,31 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ isDark, language }) => {
           </div>
 
           <ul className="col-span-12 sm:col-span-7 space-y-2 text-xs">
-            {cats.map((c) => (
-              <li key={c.name} className="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#0A0A0A] border border-white/5">
-                <span className="flex items-center gap-2 min-w-0">
-                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: c.color }} aria-hidden="true" />
-                  <span className="text-white/80 font-medium truncate">{c.name}</span>
-                </span>
-                <span className="font-bold text-white font-mono shrink-0">
-                  {formatMoney(c.amount, currencyCode, isAr)}{" "}
-                  <span className="text-white/50 font-normal">· {c.share}%</span>
-                </span>
+            {cats.length === 0 ? (
+              <li className="p-3 rounded-xl bg-[#0A0A0A] border border-white/5 text-white/50 text-center">
+                {isAr ? "لا توجد مصروفات مسجلة في هذه الفترة." : "No expenses recorded in this period."}
               </li>
-            ))}
+            ) : (
+              cats.map((c) => (
+                <li
+                  key={c.name}
+                  className="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#0A0A0A] border border-white/5"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: c.color }}
+                      aria-hidden="true"
+                    />
+                    <span className="text-white/80 font-medium truncate">{c.name}</span>
+                  </span>
+                  <span className="font-bold text-white font-mono shrink-0">
+                    {formatMoney(c.amount, currencyCode, isAr)}{" "}
+                    <span className="text-white/50 font-normal">· {c.share}%</span>
+                  </span>
+                </li>
+              ))
+            )}
           </ul>
         </div>
       </section>

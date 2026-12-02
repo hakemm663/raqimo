@@ -9,10 +9,21 @@ import {
   Sun,
   Moon,
   X,
-  TrendingUp,
   Search,
   Plus,
+  ChevronDown,
+  Shield,
+  LogOut,
+  Settings,
+  Coins,
+  Sparkles,
+  CheckCheck,
+  ArrowUpRight,
+  BookOpen,
 } from "lucide-react";
+import { useWorkspace } from "../context/WorkspaceContext";
+import { CurrencyCode } from "../types/shared";
+import { RoleId } from "../types/hr";
 
 interface HeaderProps {
   isDark: boolean;
@@ -36,14 +47,35 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenQuickCreate,
 }) => {
   const isAr = language === "ar";
+  const {
+    data,
+    activeRoleId,
+    setActiveRoleId,
+    activeRole,
+    setCurrency,
+    formatMoney,
+    activeSection,
+    setActiveSection,
+    openEntity,
+    markNotificationRead,
+    markAllNotificationsRead,
+    signOutDemo,
+  } = useWorkspace();
+
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [planModalOpen, setPlanModalOpen] = useState(false);
   const [mobileModalOpen, setMobileModalOpen] = useState(false);
+  const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
+
+  const unreadCount = data.notifications.filter((n) => n.unread).length;
+  const currencies: CurrencyCode[] = ["USD", "EGP", "SAR", "AED"];
 
   return (
     <>
       <header className="h-16 sm:h-20 border-b border-white/5 flex items-center justify-between px-3 sm:px-6 lg:px-8 bg-[#050505] sticky top-0 z-30 transition-colors gap-2 sm:gap-3">
-        {/* Left: Mobile Menu Button + User Welcome */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 overflow-hidden">
+        {/* Left: Mobile Menu Button + Profile Menu Trigger */}
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
           <button
             onClick={onToggleMobileMenu}
             className="lg:hidden p-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/80 border border-white/10 transition-colors cursor-pointer shrink-0"
@@ -53,32 +85,129 @@ export const Header: React.FC<HeaderProps> = ({
             <Menu className="w-5 h-5" />
           </button>
 
-          <div className="relative shrink-0 hidden sm:block">
-            <div className="w-10 h-10 rounded-full bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 flex items-center justify-center font-bold shadow-sm font-mono text-base">
-              Q
-            </div>
-            <div className="absolute -bottom-0.5 -end-0.5 w-3 h-3 bg-emerald-500 border-2 border-[#050505] rounded-full" />
-          </div>
+          <div className="relative min-w-0 flex-1 max-w-full">
+            <button
+              onClick={() => {
+                setProfileMenuOpen((v) => !v);
+                setNotificationsOpen(false);
+              }}
+              className="max-w-full flex items-center gap-2 sm:gap-3 p-1 sm:p-1.5 rounded-2xl hover:bg-white/5 transition-colors cursor-pointer text-start min-w-0"
+              aria-label={isAr ? "قائمة الملف الشخصي والدور" : "Profile and role switcher menu"}
+            >
+              <div className="relative shrink-0 hidden sm:block">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 flex items-center justify-center font-bold shadow-sm font-mono text-sm sm:text-base">
+                  Q
+                </div>
+                <div className="absolute -bottom-0.5 -end-0.5 w-3 h-3 bg-emerald-500 border-2 border-[#050505] rounded-full" />
+              </div>
 
-          <div className="min-w-0 flex-1 overflow-hidden">
-            <h2 className="text-xs sm:text-sm lg:text-base font-light text-white/90 truncate">
-              {isAr ? "أهلاً، " : "Hello, "}
-              <span className="font-semibold text-white">QA Engineer</span>
-            </h2>
-            <p className="text-[11px] text-white/60 flex items-center gap-1.5 mt-0.5 font-mono truncate">
-              <span className="hidden sm:inline truncate max-w-[200px]">DevOps</span>
-              <span className="hidden sm:inline">•</span>
-              <span className="text-cyan-400 font-medium flex items-center gap-1 shrink-0">
-                <CheckCircle2 className="w-3 h-3 inline text-cyan-400" aria-hidden="true" />
-                {isAr ? "متزامن" : "Synced"}
-              </span>
-            </p>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1 min-w-0">
+                  <h2 className="text-xs sm:text-sm lg:text-base font-light text-white/90 truncate">
+                    <span className="hidden sm:inline">{isAr ? "أهلاً، " : "Hello, "}</span>
+                    <span className="font-semibold text-white">QA Engineer</span>
+                  </h2>
+                  <ChevronDown className="w-3.5 h-3.5 text-white/50 shrink-0" />
+                </div>
+                <p className="text-[11px] text-white/60 flex items-center gap-1.5 mt-0.5 font-mono truncate">
+                  <span className="hidden sm:inline truncate max-w-[160px]">
+                    {isAr ? activeRole?.nameAr : activeRole?.nameEn}
+                  </span>
+                  <span className="hidden sm:inline">•</span>
+                  <span className="text-cyan-400 font-medium flex items-center gap-1 shrink-0">
+                    <CheckCircle2 className="w-3 h-3 inline text-cyan-400" aria-hidden="true" />
+                    {data.businessProfile.defaultCurrency}
+                  </span>
+                </p>
+              </div>
+            </button>
+
+            {profileMenuOpen && (
+              <div className="absolute start-0 mt-2 w-72 p-3 rounded-3xl bg-[#0F0F0F] border border-white/10 shadow-2xl z-50 text-xs space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-white/10">
+                  <div className="min-w-0">
+                    <p className="font-bold text-white truncate">QA Engineer</p>
+                    <p className="text-[10px] font-mono text-white/50 truncate">testprod12@gmail.com</p>
+                  </div>
+                  <button
+                    onClick={() => setProfileMenuOpen(false)}
+                    className="p-1 text-white/50 hover:text-white cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                {/* Live Role Simulator */}
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-white/50 flex items-center gap-1.5">
+                    <Shield className="w-3 h-3 text-cyan-400" />
+                    <span>{isAr ? "محاكاة الدور والصلاحيات" : "Simulate Active Role (RBAC)"}</span>
+                  </label>
+                  <select
+                    value={activeRoleId}
+                    onChange={(e) => setActiveRoleId(e.target.value as RoleId)}
+                    className="w-full px-2.5 py-2 rounded-xl bg-[#0A0A0A] border border-white/10 text-xs text-white focus:outline-none"
+                  >
+                    {data.roles.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {isAr ? r.nameAr : r.nameEn}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Display Currency Switcher */}
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-white/50 flex items-center gap-1.5">
+                    <Coins className="w-3 h-3 text-emerald-400" />
+                    <span>{isAr ? "عملة العرض" : "Display Currency"}</span>
+                  </label>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {currencies.map((cur) => (
+                      <button
+                        key={cur}
+                        onClick={() => setCurrency(cur)}
+                        className={`py-1.5 rounded-lg font-mono text-[11px] font-bold border cursor-pointer ${
+                          data.businessProfile.defaultCurrency === cur
+                            ? "bg-cyan-500/20 border-cyan-500/40 text-cyan-400"
+                            : "bg-white/5 border-white/5 text-white/70 hover:text-white"
+                        }`}
+                      >
+                        {cur}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-white/10 space-y-1">
+                  <button
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      setActiveSection("settings-profile");
+                    }}
+                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl hover:bg-white/5 text-white/80 cursor-pointer"
+                  >
+                    <Settings className="w-3.5 h-3.5 text-cyan-400" />
+                    <span>{isAr ? "إعدادات المنشأة والحساب" : "Business & Profile Settings"}</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      setSignOutConfirmOpen(true);
+                    }}
+                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl hover:bg-rose-500/10 text-rose-400 cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>{isAr ? "تسجيل الخروج" : "Sign out"}</span>
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Right: Net Cash Flow & Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-4 shrink-0">
-          {/* Global Search Trigger */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3 shrink-0">
           {onOpenCommandPalette && (
             <button
               onClick={onOpenCommandPalette}
@@ -94,7 +223,6 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          {/* Quick Create Trigger */}
           {onOpenQuickCreate && (
             <button
               onClick={onOpenQuickCreate}
@@ -107,20 +235,18 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          {/* Net cash this month */}
-          <div className="text-end hidden lg:block">
+          <div className="text-end hidden xl:block">
             <p className="text-[10px] text-white/60 uppercase tracking-widest font-mono">
               {isAr ? "صافي النقد هذا الشهر" : "Net cash this month"}
             </p>
-            <p className="text-base font-mono font-bold text-emerald-400">
-              +${netCashAmount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+            <p className="text-sm font-mono font-bold text-emerald-400">
+              +{formatMoney(netCashAmount)}
             </p>
           </div>
 
-          {/* Theme Toggle (light / dark) */}
           <button
             onClick={onToggleTheme}
-            className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 flex items-center justify-center transition-colors cursor-pointer shrink-0"
             title={isDark ? (isAr ? "الوضع الفاتح" : "Switch to light mode") : (isAr ? "الوضع الداكن" : "Switch to dark mode")}
             aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
           >
@@ -131,10 +257,9 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </button>
 
-          {/* Language Switcher */}
           <button
             onClick={onToggleLanguage}
-            className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 text-[11px] font-bold flex items-center gap-1.5 transition-colors font-mono cursor-pointer"
+            className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 text-[11px] font-bold flex items-center gap-1.5 transition-colors font-mono cursor-pointer shrink-0"
             title={language === "en" ? "التبديل إلى العربية" : "Switch to English"}
             aria-label={language === "en" ? "Switch to Arabic" : "Switch to English"}
           >
@@ -142,19 +267,34 @@ export const Header: React.FC<HeaderProps> = ({
             <span>{language === "en" ? "العربية" : "EN"}</span>
           </button>
 
-          {/* Plans Button */}
           <button
-            className="px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-blue-400 text-[11px] font-bold font-mono transition-all hidden xl:flex items-center gap-1.5 cursor-pointer"
+            type="button"
+            onClick={() => setActiveSection("docs")}
+            aria-current={activeSection === "docs" ? "page" : undefined}
+            className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
+              activeSection === "docs"
+                ? "bg-cyan-500/20 border-cyan-500/40 text-cyan-400"
+                : "bg-white/5 hover:bg-white/10 border-white/10 text-white/80 hover:text-white"
+            }`}
+            title={isAr ? "توثيق رقيمو" : "Raqimo Docs"}
+            aria-label={isAr ? "توثيق رقيمو" : "Raqimo Docs"}
+          >
+            <BookOpen className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+            <span className="hidden md:inline whitespace-nowrap">{isAr ? "توثيق رقيمو" : "Raqimo Docs"}</span>
+          </button>
+
+          <button
+            onClick={() => setPlanModalOpen(true)}
+            className="px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-blue-400 text-[11px] font-bold font-mono transition-all hidden xl:flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
             title={isAr ? "إدارة الاشتراك" : "Manage subscription"}
           >
             <CreditCard className="w-3.5 h-3.5" />
             <span>{isAr ? "الخطط" : "Plans"}</span>
           </button>
 
-          {/* Mobile App Trigger */}
           <button
             onClick={() => setMobileModalOpen(true)}
-            className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hidden sm:flex items-center justify-center text-cyan-400 transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hidden sm:flex items-center justify-center text-cyan-400 transition-colors cursor-pointer shrink-0"
             title={isAr ? "تطبيق الهاتف" : "Mobile App"}
             aria-label="Mobile App"
           >
@@ -162,39 +302,78 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           {/* Notification bell */}
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
-              onClick={() => setNotificationsOpen(!notificationsOpen)}
+              onClick={() => {
+                setNotificationsOpen(!notificationsOpen);
+                setProfileMenuOpen(false);
+              }}
               className="relative w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white/80 transition-colors cursor-pointer"
               title={isAr ? "الإشعارات" : "Notifications"}
               aria-label="Notifications"
             >
               <Bell className="w-4 h-4" />
-              <span className="absolute -top-1 -end-1 px-1.5 py-0.2 bg-rose-500 text-white text-[9px] font-bold rounded-full font-mono">
-                9+
-              </span>
+              {unreadCount > 0 && (
+                <span className="absolute -top-1 -end-1 px-1.5 py-0.2 bg-rose-500 text-white text-[9px] font-bold rounded-full font-mono">
+                  {unreadCount}
+                </span>
+              )}
             </button>
 
             {notificationsOpen && (
-              <div className="absolute right-0 rtl:left-0 rtl:right-auto mt-2 w-80 p-3 rounded-2xl bg-[#0F0F0F] border border-white/10 shadow-2xl z-50 text-xs">
-                <div className="flex items-center justify-between pb-2 border-b border-white/10">
-                  <span className="font-bold text-white">{isAr ? "الإشعارات" : "Notifications"} (9+)</span>
-                  <button onClick={() => setNotificationsOpen(false)} className="text-white/60 hover:text-white">
-                    <X className="w-3.5 h-3.5" />
-                  </button>
+              <div className="absolute end-0 mt-2 w-80 sm:w-96 p-3 rounded-3xl bg-[#0F0F0F] border border-white/10 shadow-2xl z-50 text-xs">
+                <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
+                  <span className="font-bold text-white flex items-center gap-1.5">
+                    <Bell className="w-3.5 h-3.5 text-cyan-400" />
+                    {isAr ? "الإشعارات" : "Notifications"} ({unreadCount})
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={markAllNotificationsRead}
+                      className="text-[10px] text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"
+                    >
+                      <CheckCheck className="w-3 h-3" />
+                      {isAr ? "تحديد كمقروء" : "Mark read"}
+                    </button>
+                    <button
+                      onClick={() => setNotificationsOpen(false)}
+                      className="text-white/60 hover:text-white cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
-                <div className="py-2 space-y-2">
-                  <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300">
-                    <div className="font-bold flex items-center gap-1">
-                      <TrendingUp className="w-3 h-3" />
-                      {isAr ? "تم تسجيل دفعة بقيمة $12,000" : "Payment received: $12,000.00"}
-                    </div>
-                    <div className="text-[10px] text-white/60 mt-0.5">{isAr ? "من عميل تجريبي" : "From Test Customer"}</div>
-                  </div>
-                  <div className="p-2 rounded-xl bg-white/5 text-white/80">
-                    <div className="font-bold">{isAr ? "فاتورة جديدة متأخرة" : "Invoice payment due"}</div>
-                    <div className="text-[10px] text-white/60 mt-0.5">$23,200.00 · Test Customer</div>
-                  </div>
+                <div className="py-2 space-y-2 max-h-80 overflow-y-auto">
+                  {data.notifications.map((ntf) => (
+                    <button
+                      key={ntf.id}
+                      onClick={() => {
+                        markNotificationRead(ntf.id);
+                        setNotificationsOpen(false);
+                        if (ntf.entityType && ntf.entityId) {
+                          openEntity(ntf.entityType, ntf.entityId);
+                        } else {
+                          setActiveSection(ntf.targetSection);
+                        }
+                      }}
+                      className={`w-full text-start p-2.5 rounded-2xl border transition-colors cursor-pointer flex items-start justify-between gap-2 ${
+                        ntf.unread
+                          ? "bg-cyan-500/10 border-cyan-500/20 text-white"
+                          : "bg-white/5 border-white/5 text-white/70 hover:bg-white/10"
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="font-bold flex items-center gap-1.5">
+                          {ntf.unread && <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />}
+                          <span className="truncate">{isAr ? ntf.titleAr : ntf.titleEn}</span>
+                        </div>
+                        <p className="text-[10px] text-white/60 mt-0.5 line-clamp-2">
+                          {isAr ? ntf.descriptionAr : ntf.descriptionEn}
+                        </p>
+                      </div>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-white/40 shrink-0 mt-0.5" />
+                    </button>
+                  ))}
                 </div>
               </div>
             )}
@@ -202,26 +381,148 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </header>
 
+      {/* Plan Modal */}
+      {planModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={data.businessProfile.planName}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setPlanModalOpen(false);
+          }}
+        >
+          <div className="w-full max-w-md p-6 rounded-3xl bg-[#0F0F0F] border border-white/10 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 font-bold text-white text-base">
+                <CreditCard className="w-5 h-5 text-cyan-400" />
+                <span>{data.businessProfile.planName}</span>
+              </div>
+              <button onClick={() => setPlanModalOpen(false)} aria-label="Close plan modal" className="p-1 rounded-lg text-white/60 hover:text-white cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-400 flex items-center justify-between">
+              <span>{isAr ? "الحالة" : "Status"}: {data.businessProfile.planStatus}</span>
+              <span className="font-mono">{isAr ? "التجديد" : "Renews"}: {data.businessProfile.renewalDate}</span>
+            </div>
+            <div className="space-y-3 text-xs">
+              <div>
+                <div className="flex justify-between text-white/70 mb-1">
+                  <span>{isAr ? "مقاعد الفريق" : "Team Seats"}</span>
+                  <span className="font-mono">{data.businessProfile.seatsUsed} / {data.businessProfile.seatsLimit}</span>
+                </div>
+                <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+                  <div
+                    className="h-full bg-cyan-400 rounded-full"
+                    style={{ width: `${Math.min(100, (data.businessProfile.seatsUsed / data.businessProfile.seatsLimit) * 100)}%` }}
+                  />
+                </div>
+              </div>
+              <div>
+                <div className="flex justify-between text-white/70 mb-1">
+                  <span>{isAr ? "رصيد الذكاء الاصطناعي التجريبي" : "Demo AI Credits"}</span>
+                  <span className="font-mono">{data.businessProfile.aiCreditsUsed.toLocaleString()} / {data.businessProfile.aiCreditsLimit.toLocaleString()}</span>
+                </div>
+                <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+                  <div
+                    className="h-full bg-emerald-400 rounded-full"
+                    style={{ width: `${Math.min(100, (data.businessProfile.aiCreditsUsed / data.businessProfile.aiCreditsLimit) * 100)}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+            <p className="text-[11px] text-white/50">
+              {isAr
+                ? "ملاحظة: الفوترة الفعلية وتغيير الخطة يتطلبان بوابة دفع على الخادم في بيئة الإنتاج."
+                : "Demo disclosure: Live billing & checkout require server-side payment gateway integration."}
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => {
+                  setPlanModalOpen(false);
+                  setActiveSection("settings-plan");
+                }}
+                className="px-4 py-2 rounded-xl bg-brand-gradient text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{isAr ? "مقارنة الخطط" : "Open Plan Settings"}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Mobile App Modal */}
       {mobileModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={isAr ? "تطبيق رقيمو" : "Raqimo Mobile"}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setMobileModalOpen(false);
+          }}
+        >
           <div className="w-full max-w-sm p-6 rounded-3xl bg-[#0F0F0F] border border-white/10 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 font-bold text-white text-base">
                 <Smartphone className="w-5 h-5 text-cyan-400" />
                 <span>{isAr ? "تطبيق رقيمو" : "Raqimo Mobile"}</span>
               </div>
-              <button onClick={() => setMobileModalOpen(false)} className="p-1 rounded-lg text-white/60 hover:text-white">
+              <button onClick={() => setMobileModalOpen(false)} aria-label="Close mobile app modal" className="p-1 rounded-lg text-white/60 hover:text-white cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
             <p className="text-xs text-white/70 leading-relaxed">
               {isAr
-                ? "إدارة الفواتير والمصروفات والتقارير المالية لحظياً عبر هاتفك الذكي (iOS & Android)."
-                : "Manage invoices, track expenses, and view real-time financial reports on iOS & Android."}
+                ? "إدارة الفواتير، حضور الفريق الجغرافي، وصندوق رسائل العملاء لحظياً عبر هاتفك الذكي."
+                : "Manage invoices, geofenced attendance, orders, and unified social inbox on iOS & Android."}
             </p>
             <div className="p-3 rounded-2xl bg-white/5 border border-white/10 text-center">
               <span className="text-xs font-mono text-cyan-400 font-bold">App Store & Google Play</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Sign out confirmation modal */}
+      {signOutConfirmOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={isAr ? "تأكيد تسجيل الخروج" : "Sign out confirmation"}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setSignOutConfirmOpen(false);
+          }}
+        >
+          <div className="w-full max-w-sm p-6 rounded-3xl bg-[#0F0F0F] border border-white/10 shadow-2xl space-y-4">
+            <div className="flex items-center gap-2.5 text-white font-bold text-sm">
+              <LogOut className="w-5 h-5 text-rose-400" />
+              <span>{isAr ? "تأكيد تسجيل الخروج" : "Sign out of demo workspace?"}</span>
+            </div>
+            <p className="text-xs text-white/60">
+              {isAr
+                ? "تظل التعديلات التجريبية محفوظة في متصفحك ويمكنك العودة فوراً."
+                : "Your simulated workspace data stays saved locally and you can sign right back in."}
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => setSignOutConfirmOpen(false)}
+                className="px-4 py-2 rounded-xl bg-white/5 text-white/80 text-xs font-bold cursor-pointer"
+              >
+                {isAr ? "إلغاء" : "Cancel"}
+              </button>
+              <button
+                onClick={() => {
+                  setSignOutConfirmOpen(false);
+                  signOutDemo();
+                }}
+                className="px-4 py-2 rounded-xl bg-rose-500 text-white text-xs font-bold cursor-pointer"
+              >
+                {isAr ? "تسجيل الخروج" : "Sign out"}
+              </button>
             </div>
           </div>
         </div>

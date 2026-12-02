@@ -1,12 +1,56 @@
 import { CRMActivity, Company, Contact, Deal, Lead } from "../types/crm";
 import { BoardColumnConfig, BoardTemplateId, Milestone, Project, Task, TaskComment } from "../types/tasks";
-import { AIInsightItem, DemoExpense, DemoInvoice, TeamMember } from "../types/shared";
+import {
+  AIInsightItem,
+  AuditEvent,
+  BusinessProfile,
+  DemoExpense,
+  DemoInvoice,
+  TeamMember,
+  WorkspaceNotification,
+} from "../types/shared";
+import {
+  AutomatedReminderRule,
+  Conversation,
+  MessageItem,
+  SocialAccount,
+  SocialCampaign,
+  SocialPost,
+  WhatsAppTemplate,
+} from "../types/social";
+import {
+  AttendanceRecord,
+  EmployeeProfile,
+  GeofenceConfig,
+  LeaveRequest,
+  RoleDefinition,
+  ShiftAssignment,
+  ShiftTemplate,
+} from "../types/hr";
+import {
+  CatalogItem,
+  DeliveryRecord,
+  InventoryRecord,
+  Order,
+  StockMovement,
+  Warehouse,
+} from "../types/operations";
+import {
+  AIAgent,
+  AIExecutionRecord,
+  AIProviderConnection,
+  IntegrationItem,
+  RestApiConfig,
+  SyncRule,
+  WebhookConfig,
+} from "../types/intelligence";
 
 export const DEMO_TODAY = "2026-11-23";
 export const CURRENT_USER_ID = "tm_qa";
 
 export interface WorkspaceSnapshot {
   version: number;
+  businessProfile: BusinessProfile;
   team: TeamMember[];
   companies: Company[];
   contacts: Contact[];
@@ -20,6 +64,45 @@ export interface WorkspaceSnapshot {
   invoices: DemoInvoice[];
   expenses: DemoExpense[];
   savedLeadFilters: Array<{ id: string; name: string; status: string; source: string }>;
+
+  // Social Inbox & Publishing
+  socialAccounts: SocialAccount[];
+  whatsappTemplates: WhatsAppTemplate[];
+  conversations: Conversation[];
+  messages: MessageItem[];
+  reminderRules: AutomatedReminderRule[];
+  socialCampaigns: SocialCampaign[];
+  socialPosts: SocialPost[];
+
+  // Team & HRMS
+  roles: RoleDefinition[];
+  employees: EmployeeProfile[];
+  geofenceConfig: GeofenceConfig;
+  attendanceRecords: AttendanceRecord[];
+  shiftTemplates: ShiftTemplate[];
+  shiftAssignments: ShiftAssignment[];
+  leaveRequests: LeaveRequest[];
+
+  // Operations, Products, Inventory, Orders & Deliveries
+  catalog: CatalogItem[];
+  warehouses: Warehouse[];
+  inventory: InventoryRecord[];
+  stockMovements: StockMovement[];
+  orders: Order[];
+  deliveries: DeliveryRecord[];
+
+  // AI Intelligence & Connections
+  aiProviders: AIProviderConnection[];
+  aiAgents: AIAgent[];
+  aiExecutionHistory: AIExecutionRecord[];
+  integrations: IntegrationItem[];
+  restConfigs: RestApiConfig[];
+  webhooks: WebhookConfig[];
+  syncRules: SyncRule[];
+
+  // Cross-system notifications & audit trail
+  notifications: WorkspaceNotification[];
+  auditEvents: AuditEvent[];
 }
 
 export const BOARD_TEMPLATES: Record<
@@ -97,6 +180,29 @@ export const BOARD_TEMPLATES: Record<
 };
 
 export function createInitialWorkspaceData(): WorkspaceSnapshot {
+  const businessProfile: BusinessProfile = {
+    name: "Raqimo Digital Commerce & Studio",
+    nameAr: "رقيمو للتجارة الرقمية والحلول",
+    legalName: "Raqimo Operations LLC",
+    industry: "Digital Services & Smart Retail Hardware",
+    country: "Egypt & GCC",
+    city: "Cairo / Riyadh",
+    defaultCurrency: "USD",
+    taxRatePercent: 14,
+    allowNegativeStock: false,
+    email: "testprod12@gmail.com",
+    phone: "+20 100 555 0199",
+    website: "https://raqimo.demo",
+    timezone: "Africa/Cairo (UTC+2)",
+    planName: "Business OS Demo Plan",
+    planStatus: "Demo Active",
+    renewalDate: "2026-12-23",
+    seatsUsed: 5,
+    seatsLimit: 15,
+    aiCreditsUsed: 1420,
+    aiCreditsLimit: 10000,
+  };
+
   const team: TeamMember[] = [
     {
       id: "tm_qa",
@@ -141,6 +247,17 @@ export function createInitialWorkspaceData(): WorkspaceSnapshot {
       initials: "SH",
       color: "#f59e0b",
       weeklyCapacityHours: 32,
+    },
+    {
+      id: "tm_hassan",
+      name: "Hassan Abdelrahman",
+      nameAr: "حسن عبد الرحمن",
+      role: "Logistics & Field Delivery",
+      roleAr: "العمليات والتوصيل الميداني",
+      email: "hassan@raqimo.studio",
+      initials: "HA",
+      color: "#8b5cf6",
+      weeklyCapacityHours: 40,
     },
   ];
 
@@ -210,8 +327,8 @@ export function createInitialWorkspaceData(): WorkspaceSnapshot {
       customerType: "VIP",
       relationshipStatus: "Active",
       ownerId: "tm_qa",
-      tags: ["Retainer", "Web"],
-      notes: "Primary decision maker. Prefers concise weekly status updates.",
+      tags: ["Retainer", "Web", "WhatsApp Opt-in"],
+      notes: "Primary decision maker. Prefers concise weekly status updates on WhatsApp.",
       lastInteractionAt: "2026-11-22",
       nextFollowUpAt: "2026-11-24",
       createdAt: "2026-09-12",
@@ -591,7 +708,6 @@ export function createInitialWorkspaceData(): WorkspaceSnapshot {
       createdAt: "2026-11-16",
       updatedAt: "2026-11-22",
     },
-    // Subtasks of tk_1
     {
       id: "tk_1_sub1",
       title: "Design landing page hero & conversion blocks",
@@ -687,8 +803,6 @@ export function createInitialWorkspaceData(): WorkspaceSnapshot {
       createdAt: "2026-11-20",
       updatedAt: "2026-11-20",
     },
-
-    // Other top-level tasks
     {
       id: "tk_2",
       title: "Complete Arabic RTL QA pass for Cedar booking flow",
@@ -952,7 +1066,6 @@ export function createInitialWorkspaceData(): WorkspaceSnapshot {
     },
   ];
 
-  // Financial records consistent with the Reports figures ($35,200 invoiced, $12,000 collected, $23,200 outstanding, $400 expenses)
   const invoices: DemoInvoice[] = [
     {
       id: "inv_1001",
@@ -976,13 +1089,14 @@ export function createInitialWorkspaceData(): WorkspaceSnapshot {
       companyId: "co_nile",
       dealId: "dl_nile_web",
       projectId: "pj_nile",
-      title: "NileCraft Storefront & Checkout Redesign",
+      orderId: "ord_1001",
+      title: "NileCraft Storefront & Checkout Redesign + POS Kit",
       amount: 23200,
       paidAmount: 0,
       currency: "USD",
-      status: "sent",
+      status: "overdue",
       issuedDate: "2026-11-05",
-      dueDate: "2026-12-05",
+      dueDate: "2026-11-20",
     },
   ];
 
@@ -1009,8 +1123,1443 @@ export function createInitialWorkspaceData(): WorkspaceSnapshot {
     },
   ];
 
+  // ── Social Inbox & Publishing ───────────────────────────────────────────────
+  const socialAccounts: SocialAccount[] = [
+    {
+      id: "sa_wa",
+      channel: "whatsapp",
+      accountName: "Raqimo Business Desk (WABA)",
+      handleOrNumber: "+20 100 555 0199",
+      accountType: "WhatsApp Business Cloud API",
+      connectionState: "demo_connected",
+      permissions: ["whatsapp_business_messaging", "whatsapp_business_management"],
+      lastSyncAt: "2026-11-23T09:12:00Z",
+      noteEn: "Demo mode active. Production requires Meta Business verification & Cloud API token.",
+      noteAr: "وضع العرض نشط. يتطلب الإنتاج توثيق Meta Business ورمز Cloud API.",
+    },
+    {
+      id: "sa_ig",
+      channel: "instagram",
+      accountName: "@raqimo.commerce",
+      handleOrNumber: "@raqimo.commerce",
+      accountType: "Instagram Professional (Business)",
+      connectionState: "demo_connected",
+      permissions: ["instagram_basic", "instagram_manage_messages", "instagram_content_publish"],
+      lastSyncAt: "2026-11-23T09:05:00Z",
+      noteEn: "Eligible Professional account only (personal IG accounts cannot use Messaging API).",
+      noteAr: "حساب احترافي مؤهل فقط (الحسابات الشخصية لا تدعم واجهة المراسلة).",
+    },
+    {
+      id: "sa_fb",
+      channel: "messenger",
+      accountName: "Raqimo Studio MENA",
+      handleOrNumber: "fb.com/raqimostudio",
+      accountType: "Facebook Business Page",
+      connectionState: "demo_connected",
+      permissions: ["pages_messaging", "pages_manage_metadata", "pages_manage_posts"],
+      lastSyncAt: "2026-11-23T08:50:00Z",
+      noteEn: "Page messaging & scheduled feed publishing enabled in demo mode.",
+      noteAr: "مراسلات الصفحة وجدولة المنشورات مفعّلة في وضع العرض التجريبي.",
+    },
+  ];
+
+  const whatsappTemplates: WhatsAppTemplate[] = [
+    {
+      id: "tpl_invoice_rem",
+      name: "invoice_payment_reminder_v2",
+      category: "UTILITY",
+      status: "APPROVED",
+      language: "en",
+      bodyTemplate:
+        "Hello {{1}}, this is a friendly reminder regarding invoice {{2}} for {{3}}. Let us know if you need the payment link re-sent.",
+      variables: ["Customer Name", "Invoice Number", "Amount"],
+    },
+    {
+      id: "tpl_delivery_eta",
+      name: "order_dispatch_update",
+      category: "UTILITY",
+      status: "APPROVED",
+      language: "en",
+      bodyTemplate:
+        "Hi {{1}}, your Raqimo order {{2}} is on the way with courier {{3}}. Track live status via code {{4}}.",
+      variables: ["Customer Name", "Order Number", "Courier Name", "Tracking Code"],
+    },
+    {
+      id: "tpl_ar_confirm",
+      name: "appointment_followup_ar",
+      category: "UTILITY",
+      status: "APPROVED",
+      language: "ar",
+      bodyTemplate: "أهلاً {{1}}، نؤكد معكم موعد جلسة المراجعة ليوم {{2}}. نرحب بأي استفسار مسبق.",
+      variables: ["الاسم", "التاريخ"],
+    },
+  ];
+
+  const conversations: Conversation[] = [
+    {
+      id: "conv_1",
+      channel: "whatsapp",
+      socialAccountId: "sa_wa",
+      customerName: "Youssef El-Sayed",
+      customerHandle: "+20 100 442 8810",
+      contactId: "ct_test",
+      companyId: "co_nile",
+      dealId: "dl_nile_web",
+      orderId: "ord_1001",
+      assignedEmployeeId: "tm_qa",
+      status: "open",
+      priority: "urgent",
+      unreadCount: 2,
+      lastMessageAt: "2026-11-23T09:15:00Z",
+      lastMessagePreview: "Hi team, can you share the updated payment breakdown for INV-2026-002?",
+      optInStatus: "opted_in",
+      whatsappWindowOpenUntil: "2026-11-24T09:15:00Z",
+      tags: ["VIP", "Invoice Inquiry"],
+    },
+    {
+      id: "conv_2",
+      channel: "instagram",
+      socialAccountId: "sa_ig",
+      customerName: "Layla Mansour",
+      customerHandle: "@layla.artisans",
+      assignedEmployeeId: undefined,
+      status: "open",
+      priority: "high",
+      unreadCount: 1,
+      lastMessageAt: "2026-11-23T08:40:00Z",
+      lastMessagePreview: "Saw your Ramadan POS + Storefront bundle! Do you ship to Alexandria & offer setup?",
+      optInStatus: "opted_in",
+      tags: ["Instagram Lead", "POS Bundle"],
+    },
+    {
+      id: "conv_3",
+      channel: "messenger",
+      socialAccountId: "sa_fb",
+      customerName: "Rami Al-Harbi",
+      customerHandle: "Rami Al-Harbi · Atlas Group",
+      contactId: "ct_rami",
+      companyId: "co_atlas",
+      dealId: "dl_atlas_fleet",
+      orderId: "ord_1002",
+      assignedEmployeeId: "tm_sara",
+      status: "waiting_customer",
+      priority: "high",
+      unreadCount: 0,
+      lastMessageAt: "2026-11-22T18:10:00Z",
+      lastMessagePreview: "Please send the courier tracking reference for our hardware kit shipment.",
+      optInStatus: "opted_in",
+      tags: ["Logistics", "Hardware"],
+    },
+    {
+      id: "conv_4",
+      channel: "whatsapp",
+      socialAccountId: "sa_wa",
+      customerName: "Dr. Amira Al-Zahrani",
+      customerHandle: "+966 55 301 7742",
+      contactId: "ct_amira",
+      companyId: "co_cedar",
+      dealId: "dl_cedar_booking",
+      assignedEmployeeId: "tm_omar",
+      status: "resolved",
+      priority: "normal",
+      unreadCount: 0,
+      lastMessageAt: "2026-11-21T16:20:00Z",
+      lastMessagePreview: "Thanks! Confirmed the bilingual SMS reminder template looks great.",
+      optInStatus: "opted_in",
+      whatsappWindowOpenUntil: "2026-11-22T16:20:00Z",
+      tags: ["Healthcare", "RTL"],
+    },
+  ];
+
+  const messages: MessageItem[] = [
+    {
+      id: "msg_1",
+      conversationId: "conv_1",
+      sender: "customer",
+      senderName: "Youssef El-Sayed",
+      text: "Salam! Checking on our website launch schedule and invoice INV-2026-002.",
+      timestamp: "2026-11-23T09:10:00Z",
+    },
+    {
+      id: "msg_2",
+      conversationId: "conv_1",
+      sender: "customer",
+      senderName: "Youssef El-Sayed",
+      text: "Hi team, can you share the updated payment breakdown for INV-2026-002?",
+      timestamp: "2026-11-23T09:15:00Z",
+    },
+    {
+      id: "msg_3",
+      conversationId: "conv_2",
+      sender: "customer",
+      senderName: "Layla Mansour",
+      text: "Saw your Ramadan POS + Storefront bundle! Do you ship to Alexandria & offer setup?",
+      timestamp: "2026-11-23T08:40:00Z",
+      attachment: {
+        name: "pos-bundle-reel-preview.jpg",
+        kind: "image",
+        sizeLabel: "340 KB",
+      },
+    },
+    {
+      id: "msg_4",
+      conversationId: "conv_3",
+      sender: "customer",
+      senderName: "Rami Al-Harbi",
+      text: "Please send the courier tracking reference for our hardware kit shipment.",
+      timestamp: "2026-11-22T18:05:00Z",
+    },
+    {
+      id: "msg_5",
+      conversationId: "conv_3",
+      sender: "agent",
+      senderName: "Sara Haddad",
+      text: "Tracking code TRK-9043 is assigned to our courier team. Dispatching milestone update shortly.",
+      timestamp: "2026-11-22T18:10:00Z",
+      deliveryStatus: "read",
+    },
+    {
+      id: "msg_6",
+      conversationId: "conv_4",
+      sender: "agent",
+      senderName: "Omar Farouk",
+      text: "أهلاً دكتورة أميرة، تم تحديث قالب تذكير المواعيد باللغة العربية.",
+      timestamp: "2026-11-21T16:15:00Z",
+      isTemplate: true,
+      templateName: "appointment_followup_ar",
+      deliveryStatus: "read",
+    },
+    {
+      id: "msg_7",
+      conversationId: "conv_4",
+      sender: "customer",
+      senderName: "Dr. Amira Al-Zahrani",
+      text: "Thanks! Confirmed the bilingual SMS reminder template looks great.",
+      timestamp: "2026-11-21T16:20:00Z",
+    },
+  ];
+
+  const reminderRules: AutomatedReminderRule[] = [
+    {
+      id: "rem_1",
+      nameEn: "Overdue Invoice WhatsApp Reminder",
+      nameAr: "تذكير واتساب للفواتير المتأخرة",
+      triggerType: "overdue_invoice",
+      channel: "whatsapp",
+      templateId: "tpl_invoice_rem",
+      enabled: true,
+      requireApproval: true,
+      optInRequired: true,
+      scheduleLabel: "Daily 10:00 AM (Requires Owner Approval)",
+      lastRunAt: "2026-11-22T10:00:00Z",
+    },
+    {
+      id: "rem_2",
+      nameEn: "Order Dispatch & Tracking Alert",
+      nameAr: "إشعار شحن الطلب والتتبع",
+      triggerType: "delivery_update",
+      channel: "whatsapp",
+      templateId: "tpl_delivery_eta",
+      enabled: true,
+      requireApproval: false,
+      optInRequired: true,
+      scheduleLabel: "On Dispatch Status Change",
+      lastRunAt: "2026-11-23T08:15:00Z",
+    },
+    {
+      id: "rem_3",
+      nameEn: "Unanswered Lead Follow-up Nudge",
+      nameAr: "تنبيه متابعة العملاء المحتملين",
+      triggerType: "followup_due",
+      channel: "messenger",
+      enabled: false,
+      requireApproval: true,
+      optInRequired: true,
+      scheduleLabel: "48h after last contact",
+    },
+  ];
+
+  const socialCampaigns: SocialCampaign[] = [
+    {
+      id: "cmp_1",
+      name: "Smart Retail POS + Storefront Q4 Launch",
+      objective: "Lead Generation & Hardware Bundles",
+      channel: "instagram",
+      status: "Active",
+      budgetUSD: 1800,
+      leadsGenerated: 14,
+      revenueAttributedUSD: 23200,
+      targetAudience: "Retail owners & Boutique Studios in Cairo, Riyadh, Dubai",
+      associatedProductIds: ["prd_pos", "svc_web"],
+      startDate: "2026-11-01",
+      endDate: "2026-12-15",
+    },
+    {
+      id: "cmp_2",
+      name: "Bilingual Healthcare Booking Suite",
+      objective: "Demo Bookings",
+      channel: "whatsapp",
+      status: "Active",
+      budgetUSD: 950,
+      leadsGenerated: 7,
+      revenueAttributedUSD: 12000,
+      targetAudience: "Medical & Dental Clinics in GCC & Egypt",
+      associatedProductIds: ["svc_rtl"],
+      startDate: "2026-11-05",
+      endDate: "2026-12-05",
+    },
+  ];
+
+  const socialPosts: SocialPost[] = [
+    {
+      id: "pst_1",
+      socialAccountId: "sa_ig",
+      channel: "instagram",
+      campaignId: "cmp_1",
+      caption: "Launch your bilingual online storefront + Smart POS hardware synced in real time with Raqimo OS.",
+      hashtags: ["#Raqimo", "#SmartRetail", "#MENAStartups"],
+      mediaType: "carousel",
+      mediaLabel: "Storefront-POS-Showcase.png",
+      scheduledAt: "2026-11-25",
+      status: "scheduled",
+      approvedBy: "QA Engineer",
+      reachEstimate: 4800,
+      engagementCount: 0,
+    },
+    {
+      id: "pst_2",
+      socialAccountId: "sa_fb",
+      channel: "messenger",
+      campaignId: "cmp_2",
+      caption: "How Cedar Clinics cut missed patient appointments by 42% using Arabic RTL booking & automated reminders.",
+      hashtags: ["#HealthTech", "#ArabicUX"],
+      mediaType: "image",
+      mediaLabel: "Cedar-Case-Study-Card.png",
+      scheduledAt: "2026-11-20",
+      status: "published",
+      approvedBy: "Sara Haddad",
+      reachEstimate: 3150,
+      engagementCount: 284,
+    },
+    {
+      id: "pst_3",
+      socialAccountId: "sa_ig",
+      channel: "instagram",
+      campaignId: "cmp_1",
+      caption: "Behind the scenes: real-time inventory sync across Cairo and Riyadh warehouses.",
+      hashtags: ["#Operations", "#Inventory"],
+      mediaType: "video",
+      mediaLabel: "Warehouse-Sync-Reel.mp4",
+      scheduledAt: "2026-11-27",
+      status: "pending_approval",
+      reachEstimate: 2200,
+      engagementCount: 0,
+    },
+  ];
+
+  // ── Team, HRMS, Roles & Permissions ─────────────────────────────────────────
+  const roles: RoleDefinition[] = [
+    {
+      id: "owner",
+      nameEn: "Business Owner",
+      nameAr: "مالك النشاط",
+      descriptionEn: "Full workspace oversight, financial access, and final AI/HR approval authority.",
+      descriptionAr: "صلاحيات كاملة لإدارة المنظومة والمالية واعتماد الذكاء الاصطناعي والموارد البشرية.",
+      scope: "all_workspace",
+      permissions: {
+        command_center: ["view", "export"],
+        crm: ["view", "create", "edit", "delete", "approve", "export"],
+        social: ["view", "create", "edit", "delete", "approve", "export"],
+        tasks: ["view", "create", "edit", "delete", "approve", "export"],
+        operations: ["view", "create", "edit", "delete", "approve", "export"],
+        hr: ["view", "create", "edit", "delete", "approve", "export"],
+        finance: ["view", "create", "edit", "delete", "approve", "export", "view_sensitive_finance"],
+        intelligence: ["view", "create", "edit", "delete", "approve", "manage_settings"],
+        integrations: ["view", "create", "edit", "delete", "manage_settings"],
+        settings: ["view", "edit", "manage_settings"],
+      },
+    },
+    {
+      id: "manager",
+      nameEn: "Department Manager",
+      nameAr: "مدير قسم",
+      descriptionEn: "Approves leave & social posts, manages projects, inventory, and team tasks.",
+      descriptionAr: "يعتمد الإجازات والمنشورات ويدير المشاريع والمخزون ومهام الفريق.",
+      scope: "department",
+      permissions: {
+        command_center: ["view"],
+        crm: ["view", "create", "edit", "export"],
+        social: ["view", "create", "edit", "approve"],
+        tasks: ["view", "create", "edit", "approve"],
+        operations: ["view", "create", "edit", "approve"],
+        hr: ["view", "approve"],
+        finance: ["view"],
+        intelligence: ["view", "create", "approve"],
+        integrations: ["view"],
+        settings: ["view"],
+      },
+    },
+    {
+      id: "sales",
+      nameEn: "Sales & Growth",
+      nameAr: "المبيعات والنمو",
+      descriptionEn: "Manages leads, deals, social inbox conversations, and sales campaigns.",
+      descriptionAr: "يدير العملاء المحتملين والصفقات ومحادثات العملاء والحملات.",
+      scope: "own_records",
+      permissions: {
+        command_center: ["view"],
+        crm: ["view", "create", "edit", "export"],
+        social: ["view", "create", "edit"],
+        tasks: ["view", "create", "edit"],
+        operations: ["view", "create"],
+        hr: ["view"],
+        finance: [],
+        intelligence: ["view"],
+        integrations: [],
+        settings: [],
+      },
+    },
+    {
+      id: "accountant",
+      nameEn: "Accountant",
+      nameAr: "محاسب",
+      descriptionEn: "Full financial reporting, invoicing, expenses, and audit read access.",
+      descriptionAr: "وصول كامل للتقارير المالية والفواتير والمصروفات.",
+      scope: "all_workspace",
+      permissions: {
+        command_center: ["view", "export"],
+        crm: ["view"],
+        social: [],
+        tasks: ["view"],
+        operations: ["view", "export"],
+        hr: ["view"],
+        finance: ["view", "create", "edit", "approve", "export", "view_sensitive_finance"],
+        intelligence: ["view"],
+        integrations: ["view"],
+        settings: ["view"],
+      },
+    },
+    {
+      id: "hr_manager",
+      nameEn: "HR Manager",
+      nameAr: "مدير الموارد البشرية",
+      descriptionEn: "Manages employee profiles, shifts, geofenced attendance, and leave approvals.",
+      descriptionAr: "يدير ملفات الموظفين والورديات والحضور الجغرافي واعتماد الإجازات.",
+      scope: "all_workspace",
+      permissions: {
+        command_center: ["view"],
+        crm: [],
+        social: [],
+        tasks: ["view", "create", "edit"],
+        operations: [],
+        hr: ["view", "create", "edit", "delete", "approve", "export"],
+        finance: [],
+        intelligence: ["view"],
+        integrations: [],
+        settings: ["view"],
+      },
+    },
+    {
+      id: "operations",
+      nameEn: "Operations & Logistics",
+      nameAr: "العمليات واللوجستيات",
+      descriptionEn: "Controls stock movements, warehouses, orders, fulfillment, and deliveries.",
+      descriptionAr: "يدير حركات المخزون والمستودعات والطلبات والتجهيز والتوصيل.",
+      scope: "department",
+      permissions: {
+        command_center: ["view"],
+        crm: ["view"],
+        social: ["view"],
+        tasks: ["view", "create", "edit"],
+        operations: ["view", "create", "edit", "approve", "export"],
+        hr: ["view"],
+        finance: ["view"],
+        intelligence: ["view"],
+        integrations: ["view"],
+        settings: [],
+      },
+    },
+    {
+      id: "employee",
+      nameEn: "Team Member",
+      nameAr: "موظف",
+      descriptionEn: "Works on assigned tasks, views own shifts/attendance, and submits leave requests.",
+      descriptionAr: "ينفذ المهام المسندة ويتابع حضوره ويقدم طلبات الإجازة.",
+      scope: "own_records",
+      permissions: {
+        command_center: ["view"],
+        crm: ["view"],
+        social: ["view"],
+        tasks: ["view", "create", "edit"],
+        operations: ["view"],
+        hr: ["view", "create"],
+        finance: [],
+        intelligence: [],
+        integrations: [],
+        settings: [],
+      },
+    },
+  ];
+
+  const employees: EmployeeProfile[] = [
+    {
+      id: "emp_qa",
+      teamMemberId: "tm_qa",
+      employeeCode: "EMP-001",
+      name: "QA Engineer",
+      nameAr: "مهندس الجودة",
+      jobTitle: "Founder & Lead Architect",
+      jobTitleAr: "المؤسس وقائد الفريق",
+      department: "Executive",
+      roleId: "owner",
+      email: "testprod12@gmail.com",
+      phone: "+20 100 555 0199",
+      employmentStatus: "Active",
+      employmentType: "Full-time",
+      workLocation: "Cairo HQ",
+      startDate: "2024-01-15",
+      shiftTemplateId: "sh_morning",
+      annualLeaveBalance: 18,
+      sickLeaveBalance: 10,
+      documents: [
+        { id: "doc_1", title: "Founder Executive Agreement (Sample)", category: "Contract", restricted: true, uploadedAt: "2024-01-15", fileRef: "founder-agreement.pdf" },
+        { id: "doc_2", title: "AWS Solutions Architect Ref", category: "Certification", expiresAt: "2027-06-01", restricted: false, uploadedAt: "2025-06-01", fileRef: "aws-cert.pdf" },
+      ],
+      performanceSummary: {
+        ratingLabel: "Exceeds Expectations",
+        goalCompletionPercent: 92,
+        managerFeedback: "Leading Q4 client deliveries and Raqimo OS architecture.",
+        lastReviewDate: "2026-10-15",
+      },
+    },
+    {
+      id: "emp_lina",
+      teamMemberId: "tm_lina",
+      employeeCode: "EMP-002",
+      name: "Lina El-Masry",
+      nameAr: "لينا المصري",
+      jobTitle: "Lead Product Designer",
+      jobTitleAr: "مصممة منتجات أولى",
+      department: "Design",
+      roleId: "manager",
+      managerId: "emp_qa",
+      email: "lina@raqimo.studio",
+      phone: "+20 102 334 9981",
+      employmentStatus: "Active",
+      employmentType: "Full-time",
+      workLocation: "Cairo HQ",
+      startDate: "2024-05-10",
+      shiftTemplateId: "sh_morning",
+      annualLeaveBalance: 15,
+      sickLeaveBalance: 8,
+      documents: [
+        { id: "doc_3", title: "Employment Contract — Design Lead (Sample)", category: "Contract", restricted: true, uploadedAt: "2024-05-10", fileRef: "lina-contract.pdf" },
+      ],
+      performanceSummary: {
+        ratingLabel: "Strong Performer",
+        goalCompletionPercent: 88,
+        managerFeedback: "Delivered NileCraft checkout UI and Cedar RTL system ahead of schedule.",
+        lastReviewDate: "2026-10-18",
+      },
+    },
+    {
+      id: "emp_omar",
+      teamMemberId: "tm_omar",
+      employeeCode: "EMP-003",
+      name: "Omar Farouk",
+      nameAr: "عمر فاروق",
+      jobTitle: "Senior Full-Stack Engineer",
+      jobTitleAr: "مهندس برمجيات شامل أول",
+      department: "Engineering",
+      roleId: "employee",
+      managerId: "emp_qa",
+      email: "omar@raqimo.studio",
+      phone: "+20 111 774 5520",
+      employmentStatus: "Active",
+      employmentType: "Full-time",
+      workLocation: "Cairo HQ",
+      startDate: "2024-09-01",
+      shiftTemplateId: "sh_flex",
+      annualLeaveBalance: 14,
+      sickLeaveBalance: 10,
+      documents: [
+        { id: "doc_4", title: "Engineering NDA & IP Policy (Sample)", category: "Policy", restricted: false, uploadedAt: "2024-09-01", fileRef: "omar-nda.pdf" },
+      ],
+      performanceSummary: {
+        ratingLabel: "On Track",
+        goalCompletionPercent: 84,
+        managerFeedback: "Strong backend delivery; watch workload spikes during SMS release.",
+        lastReviewDate: "2026-10-20",
+      },
+    },
+    {
+      id: "emp_sara",
+      teamMemberId: "tm_sara",
+      employeeCode: "EMP-004",
+      name: "Sara Haddad",
+      nameAr: "سارة حداد",
+      jobTitle: "Sales & Accounts Manager",
+      jobTitleAr: "مديرة المبيعات والحسابات",
+      department: "Sales & Growth",
+      roleId: "sales",
+      managerId: "emp_qa",
+      email: "sara@raqimo.studio",
+      phone: "+966 50 449 2110",
+      employmentStatus: "Active",
+      employmentType: "Full-time",
+      workLocation: "Riyadh Hub",
+      startDate: "2025-02-01",
+      shiftTemplateId: "sh_morning",
+      annualLeaveBalance: 16,
+      sickLeaveBalance: 9,
+      documents: [
+        { id: "doc_5", title: "Sales Commission Policy (Sample)", category: "Policy", restricted: false, uploadedAt: "2025-02-01", fileRef: "sales-policy.pdf" },
+      ],
+      performanceSummary: {
+        ratingLabel: "Exceeds Expectations",
+        goalCompletionPercent: 95,
+        managerFeedback: "Driving Atlas Logistics negotiation and Pearl Legal pipeline.",
+        lastReviewDate: "2026-10-22",
+      },
+    },
+    {
+      id: "emp_hassan",
+      teamMemberId: "tm_hassan",
+      employeeCode: "EMP-005",
+      name: "Hassan Abdelrahman",
+      nameAr: "حسن عبد الرحمن",
+      jobTitle: "Operations & Delivery Coordinator",
+      jobTitleAr: "منسق العمليات والتوصيل",
+      department: "Operations",
+      roleId: "operations",
+      managerId: "emp_qa",
+      email: "hassan@raqimo.studio",
+      phone: "+20 120 993 4100",
+      employmentStatus: "Active",
+      employmentType: "Full-time",
+      workLocation: "Cairo HQ",
+      startDate: "2025-06-15",
+      shiftTemplateId: "sh_ops",
+      annualLeaveBalance: 12,
+      sickLeaveBalance: 10,
+      documents: [
+        { id: "doc_6", title: "Driver Safety & Fleet Ref (Sample)", category: "Certification", expiresAt: "2027-01-15", restricted: false, uploadedAt: "2025-06-15", fileRef: "fleet-safety.pdf" },
+      ],
+      performanceSummary: {
+        ratingLabel: "Strong Performer",
+        goalCompletionPercent: 89,
+        managerFeedback: "96% on-time hardware dispatch across Greater Cairo.",
+        lastReviewDate: "2026-10-25",
+      },
+    },
+  ];
+
+  const geofenceConfig: GeofenceConfig = {
+    officeName: "Raqimo Cairo HQ (Maadi Tech Park)",
+    officeLat: 29.9602,
+    officeLng: 31.2569,
+    permittedRadiusMeters: 250,
+    demoModeNote:
+      "Simulated demo coordinates used for safe preview. Real GPS & anti-spoofing require browser permission and backend validation.",
+  };
+
+  const attendanceRecords: AttendanceRecord[] = [
+    {
+      id: "att_rec_1",
+      employeeId: "emp_qa",
+      date: DEMO_TODAY,
+      checkInTime: "08:55",
+      breakMinutes: 30,
+      status: "present",
+      distanceMeters: 42,
+      geofenceAllowed: true,
+      simulatedCoords: { lat: 29.9604, lng: 31.2571 },
+    },
+    {
+      id: "att_rec_2",
+      employeeId: "emp_lina",
+      date: DEMO_TODAY,
+      checkInTime: "09:04",
+      breakMinutes: 20,
+      status: "present",
+      distanceMeters: 95,
+      geofenceAllowed: true,
+      simulatedCoords: { lat: 29.9609, lng: 31.2564 },
+    },
+    {
+      id: "att_rec_3",
+      employeeId: "emp_omar",
+      date: DEMO_TODAY,
+      checkInTime: "09:41",
+      breakMinutes: 15,
+      status: "late",
+      distanceMeters: 185,
+      geofenceAllowed: true,
+      simulatedCoords: { lat: 29.9615, lng: 31.258 },
+      note: "Traffic delay on Ring Road",
+    },
+    {
+      id: "att_rec_4",
+      employeeId: "emp_sara",
+      date: DEMO_TODAY,
+      checkInTime: "08:58",
+      breakMinutes: 30,
+      status: "present",
+      distanceMeters: 60,
+      geofenceAllowed: true,
+    },
+    {
+      id: "att_rec_5",
+      employeeId: "emp_hassan",
+      date: DEMO_TODAY,
+      checkInTime: "08:15",
+      breakMinutes: 30,
+      status: "present",
+      distanceMeters: 120,
+      geofenceAllowed: true,
+      note: "Field dispatch shift started at Cairo Warehouse",
+    },
+  ];
+
+  const shiftTemplates: ShiftTemplate[] = [
+    {
+      id: "sh_morning",
+      nameEn: "Standard Office (Sun–Thu)",
+      nameAr: "الدوام الصباحي (الأحد–الخميس)",
+      startTime: "09:00",
+      endTime: "17:00",
+      workingHours: 8,
+      days: ["Sun", "Mon", "Tue", "Wed", "Thu"],
+    },
+    {
+      id: "sh_flex",
+      nameEn: "Engineering Core Hours",
+      nameAr: "ساعات التطوير المرنة",
+      startTime: "10:00",
+      endTime: "18:00",
+      workingHours: 8,
+      days: ["Sun", "Mon", "Tue", "Wed", "Thu"],
+    },
+    {
+      id: "sh_ops",
+      nameEn: "Warehouse & Dispatch Shift",
+      nameAr: "وردية المستودع والتوصيل",
+      startTime: "08:00",
+      endTime: "16:30",
+      workingHours: 8.5,
+      days: ["Sat", "Sun", "Mon", "Tue", "Wed"],
+    },
+  ];
+
+  const shiftAssignments: ShiftAssignment[] = [
+    { id: "sa_1", employeeId: "emp_qa", shiftTemplateId: "sh_morning", weekLabel: "Week of Nov 22", overtimeHours: 2 },
+    { id: "sa_2", employeeId: "emp_lina", shiftTemplateId: "sh_morning", weekLabel: "Week of Nov 22", overtimeHours: 0 },
+    { id: "sa_3", employeeId: "emp_omar", shiftTemplateId: "sh_flex", weekLabel: "Week of Nov 22", overtimeHours: 4 },
+    { id: "sa_4", employeeId: "emp_sara", shiftTemplateId: "sh_morning", weekLabel: "Week of Nov 22", overtimeHours: 1 },
+    { id: "sa_5", employeeId: "emp_hassan", shiftTemplateId: "sh_ops", weekLabel: "Week of Nov 22", overtimeHours: 3 },
+  ];
+
+  const leaveRequests: LeaveRequest[] = [
+    {
+      id: "lv_1",
+      employeeId: "emp_lina",
+      type: "Annual",
+      startDate: "2026-11-29",
+      endDate: "2026-12-01",
+      daysCount: 3,
+      reason: "Family travel — design handoff for NileCraft already completed.",
+      status: "pending",
+      supportingDocRef: "travel-itinerary-sample.pdf",
+      createdAt: "2026-11-21",
+    },
+    {
+      id: "lv_2",
+      employeeId: "emp_omar",
+      type: "Sick",
+      startDate: "2026-11-12",
+      endDate: "2026-11-12",
+      daysCount: 1,
+      reason: "Dental appointment recovery",
+      status: "approved",
+      reviewedById: "emp_qa",
+      managerComment: "Approved — take care.",
+      createdAt: "2026-11-11",
+    },
+  ];
+
+  // ── Catalog, Warehouses, Inventory, Orders & Deliveries ──────────────────────
+  const catalog: CatalogItem[] = [
+    {
+      id: "prd_pos",
+      name: "Raqimo Smart POS Terminal X2",
+      nameAr: "جهاز نقاط البيع الذكي X2",
+      sku: "RQ-POS-X2",
+      barcode: "6221094801001",
+      kind: "physical",
+      category: "POS Hardware",
+      brand: "Raqimo Hardware",
+      unit: "Unit",
+      costPriceUSD: 240,
+      sellingPriceUSD: 420,
+      taxPercent: 14,
+      active: true,
+      trackStock: true,
+      reorderThreshold: 8,
+      supplierName: "Delta Electronics Supply",
+      description: "Dual-screen NFC contactless POS terminal with thermal receipt printer.",
+      variants: ["Matte Black", "Arctic Silver"],
+    },
+    {
+      id: "prd_nfc",
+      name: "Smart NFC Business Card Pack (25x)",
+      nameAr: "حزمة بطاقات أعمال ذكية NFC (25 بطاقة)",
+      sku: "RQ-NFC-25",
+      barcode: "6221094801002",
+      kind: "physical",
+      category: "Smart Accessories",
+      brand: "Raqimo Studio",
+      unit: "Pack",
+      costPriceUSD: 35,
+      sellingPriceUSD: 95,
+      taxPercent: 14,
+      active: true,
+      trackStock: true,
+      reorderThreshold: 12,
+      supplierName: "Cairo Smart Cards Co.",
+      description: "Custom laser-engraved NFC cards linked directly to digital CRM vCards.",
+      variants: ["Obsidian Metal", "Eco Bamboo"],
+    },
+    {
+      id: "prd_router",
+      name: "Enterprise Cloud LTE Failover Router",
+      nameAr: "راوتر سحابي احتياطي للمتاجر LTE",
+      sku: "RQ-NET-5G",
+      barcode: "6221094801003",
+      kind: "physical",
+      category: "Networking",
+      brand: "NetGuard",
+      unit: "Unit",
+      costPriceUSD: 110,
+      sellingPriceUSD: 210,
+      taxPercent: 14,
+      active: true,
+      trackStock: true,
+      reorderThreshold: 5,
+      supplierName: "Gulf Net Distribution",
+      description: "Keeps retail POS & warehouse scanners online with automatic 5G failover.",
+      variants: ["Standard Dual-SIM"],
+    },
+    {
+      id: "svc_web",
+      name: "Custom Storefront & Checkout Redesign",
+      nameAr: "إعادة تصميم المتجر الإلكتروني وبوابة الدفع",
+      sku: "SVC-WEB-01",
+      kind: "service",
+      category: "Digital Engineering",
+      brand: "Raqimo Studio",
+      unit: "Package",
+      costPriceUSD: 4000,
+      sellingPriceUSD: 12000,
+      taxPercent: 0,
+      active: true,
+      trackStock: false,
+      reorderThreshold: 0,
+      description: "Full UI/UX architecture, responsive storefront build, and analytics setup.",
+      serviceTaskTemplates: [
+        "UX Discovery & Wireframes",
+        "Responsive Frontend Implementation",
+        "Checkout & Webhook QA",
+      ],
+    },
+    {
+      id: "svc_rtl",
+      name: "Bilingual RTL Booking & SMS Integration",
+      nameAr: "منظومة الحجز ثنائية اللغة مع تنبيهات الرسائل",
+      sku: "SVC-RTL-02",
+      kind: "service",
+      category: "Healthcare & SaaS",
+      brand: "Raqimo Studio",
+      unit: "Package",
+      costPriceUSD: 2500,
+      sellingPriceUSD: 8500,
+      taxPercent: 0,
+      active: true,
+      trackStock: false,
+      reorderThreshold: 0,
+      description: "Arabic RTL + English booking workflows with automated WhatsApp/SMS reminders.",
+      serviceTaskTemplates: [
+        "RTL Accessibility Audit",
+        "WhatsApp Template Verification",
+        "Production Release Checklist",
+      ],
+    },
+  ];
+
+  const warehouses: Warehouse[] = [
+    {
+      id: "wh_cairo",
+      name: "Cairo Main Fulfillment Hub",
+      nameAr: "مستودع القاهرة الرئيسي",
+      city: "Cairo",
+      address: "Maadi Logistics Zone B4",
+      managerEmployeeId: "emp_hassan",
+    },
+    {
+      id: "wh_riyadh",
+      name: "Riyadh Regional Depot",
+      nameAr: "مستودع الرياض الإقليمي",
+      city: "Riyadh",
+      address: "Sulay Industrial District",
+      managerEmployeeId: "emp_sara",
+    },
+  ];
+
+  const inventory: InventoryRecord[] = [
+    { id: "inv_st_1", productId: "prd_pos", warehouseId: "wh_cairo", onHand: 18, reserved: 4, damaged: 0, updatedAt: DEMO_TODAY },
+    { id: "inv_st_2", productId: "prd_pos", warehouseId: "wh_riyadh", onHand: 6, reserved: 2, damaged: 0, updatedAt: DEMO_TODAY },
+    // Low stock item on purpose for Scenario E & alerts! (available: 9 - 2 = 7 <= reorderThreshold 12)
+    { id: "inv_st_3", productId: "prd_nfc", warehouseId: "wh_cairo", onHand: 9, reserved: 2, damaged: 0, updatedAt: DEMO_TODAY },
+    // Low stock item #2 (available: 4 - 1 = 3 <= threshold 5)
+    { id: "inv_st_4", productId: "prd_router", warehouseId: "wh_cairo", onHand: 4, reserved: 1, damaged: 0, updatedAt: DEMO_TODAY },
+  ];
+
+  const stockMovements: StockMovement[] = [
+    {
+      id: "sm_1",
+      productId: "prd_pos",
+      warehouseId: "wh_cairo",
+      type: "purchase_receipt",
+      quantityDelta: 20,
+      referenceCode: "PO-2026-088",
+      reason: "Initial Q4 POS hardware stock batch",
+      performedById: "emp_hassan",
+      createdAt: "2026-11-10",
+    },
+    {
+      id: "sm_2",
+      productId: "prd_pos",
+      warehouseId: "wh_cairo",
+      type: "reservation",
+      quantityDelta: -4,
+      referenceCode: "ORD-2026-1001",
+      reason: "Reserved for NileCraft Commerce flagship branches",
+      performedById: "emp_hassan",
+      createdAt: "2026-11-20",
+    },
+    {
+      id: "sm_3",
+      productId: "prd_nfc",
+      warehouseId: "wh_cairo",
+      type: "deduction",
+      quantityDelta: -8,
+      referenceCode: "ORD-2026-0994",
+      reason: "Dispatched NFC kits to retail event clients",
+      performedById: "emp_hassan",
+      createdAt: "2026-11-18",
+    },
+  ];
+
+  const orders: Order[] = [
+    {
+      id: "ord_1001",
+      orderNumber: "ORD-2026-1001",
+      customerId: "ct_test",
+      companyId: "co_nile",
+      dealId: "dl_nile_web",
+      campaignId: "cmp_1",
+      warehouseId: "wh_cairo",
+      status: "Ready for Fulfillment",
+      items: [
+        {
+          id: "oi_1",
+          productId: "prd_pos",
+          title: "Raqimo Smart POS Terminal X2",
+          kind: "physical",
+          quantity: 4,
+          unitPriceUSD: 420,
+          discountUSD: 80,
+          taxPercent: 14,
+        },
+        {
+          id: "oi_2",
+          productId: "prd_nfc",
+          title: "Smart NFC Business Card Pack (25x)",
+          kind: "physical",
+          quantity: 2,
+          unitPriceUSD: 95,
+          discountUSD: 0,
+          taxPercent: 14,
+        },
+      ],
+      deliveryFeeUSD: 25,
+      totalUSD: 2065.6,
+      paymentStatus: "unpaid",
+      invoiceId: "inv_1002",
+      projectId: "pj_nile",
+      notes: "Deliver hardware bundle alongside Maadi store launch.",
+      createdAt: "2026-11-20",
+      updatedAt: "2026-11-22",
+    },
+    {
+      id: "ord_1002",
+      orderNumber: "ORD-2026-1002",
+      customerId: "ct_rami",
+      companyId: "co_atlas",
+      dealId: "dl_atlas_fleet",
+      warehouseId: "wh_cairo",
+      status: "Dispatched",
+      items: [
+        {
+          id: "oi_3",
+          productId: "prd_router",
+          title: "Enterprise Cloud LTE Failover Router",
+          kind: "physical",
+          quantity: 1,
+          unitPriceUSD: 210,
+          discountUSD: 0,
+          taxPercent: 14,
+        },
+      ],
+      deliveryFeeUSD: 15,
+      totalUSD: 254.4,
+      paymentStatus: "paid",
+      notes: "Pilot hardware kit for Atlas Logistics depot.",
+      createdAt: "2026-11-21",
+      updatedAt: "2026-11-23",
+    },
+  ];
+
+  const deliveries: DeliveryRecord[] = [
+    {
+      id: "del_1",
+      trackingCode: "TRK-9042",
+      orderId: "ord_1001",
+      customerId: "ct_test",
+      assignedEmployeeId: "emp_hassan",
+      address: "Maadi Tech Park, Building 12, Cairo",
+      city: "Cairo",
+      status: "Picked & Packed",
+      etaLabel: "Tomorrow 11:00 AM",
+      deliveryFeeUSD: 25,
+      simulatedPosition: { x: 34, y: 42 },
+      timeline: [
+        { timestamp: "2026-11-22 14:20", labelEn: "Order confirmed & inventory reserved", labelAr: "تم تأكيد الطلب وحجز المخزون" },
+        { timestamp: "2026-11-23 08:30", labelEn: "Picked & packed at Cairo Main Hub", labelAr: "تم التجهيز والتغليف في مستودع القاهرة" },
+      ],
+    },
+    {
+      id: "del_2",
+      trackingCode: "TRK-9043",
+      orderId: "ord_1002",
+      customerId: "ct_rami",
+      assignedEmployeeId: "emp_hassan",
+      address: "New Cairo Ring Road Depot 3",
+      city: "Cairo",
+      status: "Delayed",
+      etaLabel: "Delayed (+45 min traffic)",
+      deliveryFeeUSD: 15,
+      simulatedPosition: { x: 68, y: 58 },
+      timeline: [
+        { timestamp: "2026-11-22 10:00", labelEn: "Dispatched from Cairo Hub", labelAr: "انطلقت الشحنة من مستودع القاهرة" },
+        { timestamp: "2026-11-23 09:05", labelEn: "Traffic delay reported on Ring Road", labelAr: "تأخير بسبب الازدحام على الطريق الدائري" },
+      ],
+    },
+  ];
+
+  // ── AI Providers, Agents, Integrations, Webhooks, Sync ──────────────────────
+  const aiProviders: AIProviderConnection[] = [
+    {
+      id: "gemini",
+      name: "Google Gemini",
+      models: ["gemini-2.5-flash", "gemini-2.5-pro"],
+      defaultModel: "gemini-2.5-flash",
+      connectionState: "demo_connected",
+      maskedKeyHint: "Demo Sandbox (No client API key stored)",
+      lastSuccessfulRequest: "2026-11-23T09:10:00Z",
+      demoRequestsToday: 48,
+    },
+    {
+      id: "openai",
+      name: "OpenAI",
+      models: ["gpt-4.1", "gpt-4.1-mini", "o4-mini"],
+      defaultModel: "gpt-4.1-mini",
+      connectionState: "demo_connected",
+      maskedKeyHint: "Demo Sandbox (Server secret required for live)",
+      lastSuccessfulRequest: "2026-11-22T17:40:00Z",
+      demoRequestsToday: 19,
+    },
+    {
+      id: "anthropic",
+      name: "Anthropic Claude",
+      models: ["claude-sonnet-4-20250514", "claude-haiku-3-5"],
+      defaultModel: "claude-sonnet-4-20250514",
+      connectionState: "real_connection_required",
+      maskedKeyHint: "Not configured (Backend Secret Required)",
+      demoRequestsToday: 0,
+    },
+  ];
+
+  const aiAgents: AIAgent[] = [
+    {
+      id: "ag_biz_mgr",
+      name: "Raqimo Executive Manager",
+      nameAr: "المدير التنفيذي الذكي",
+      description: "Monitors overdue invoices, stale leads, low inventory, and delayed deliveries across the OS.",
+      avatarInitials: "EM",
+      providerId: "gemini",
+      model: "gemini-2.5-flash",
+      roleTemplate: "AI Business Manager",
+      systemInstructions:
+        "Analyze workspace KPIs daily. Never delete records or dispatch customer messages without explicit owner approval.",
+      objectives: [
+        "Protect cashflow by flagging unpaid invoices",
+        "Keep deals progressing with scheduled follow-ups",
+        "Prevent stockouts on high-velocity SKUs",
+      ],
+      communicationStyle: "Executive",
+      preferredLanguage: "bilingual",
+      enabledModules: ["crm", "tasks", "finance", "social", "hr", "inventory"],
+      allowedToolIds: [
+        "crm_find_stale_leads",
+        "crm_create_deal_followup",
+        "finance_prepare_invoice_reminders",
+        "social_send_reminder_message",
+        "ops_create_restock_adjustment",
+        "tasks_assign_overdue_escalation",
+        "hr_approve_pending_leave",
+      ],
+      requireHumanApprovalForLevel3: true,
+      dailyActionLimit: 25,
+      active: true,
+    },
+    {
+      id: "ag_sales_mgr",
+      name: "Pipeline & Social Closer",
+      nameAr: "مساعد المبيعات والتواصل",
+      description: "Turns Social Inbox inquiries into qualified leads and schedules follow-up tasks.",
+      avatarInitials: "SC",
+      providerId: "openai",
+      model: "gpt-4.1-mini",
+      roleTemplate: "AI Sales Manager",
+      systemInstructions:
+        "Review incoming WhatsApp/Instagram inquiries, summarize prospect intent, and propose CRM follow-ups.",
+      objectives: ["Respond within 15 mins in demo triage", "Zero open deals without next follow-up"],
+      communicationStyle: "Friendly",
+      preferredLanguage: "bilingual",
+      enabledModules: ["crm", "social", "tasks"],
+      allowedToolIds: [
+        "crm_find_stale_leads",
+        "crm_create_deal_followup",
+        "social_send_reminder_message",
+        "tasks_assign_overdue_escalation",
+      ],
+      requireHumanApprovalForLevel3: true,
+      dailyActionLimit: 20,
+      active: true,
+    },
+    {
+      id: "ag_ops_inv",
+      name: "Supply & Dispatch Controller",
+      nameAr: "مراقب المخزون والتوصيل",
+      description: "Tracks reorder thresholds, delayed couriers, and warehouse replenishment drafts.",
+      avatarInitials: "OP",
+      providerId: "gemini",
+      model: "gemini-2.5-flash",
+      roleTemplate: "AI Inventory Manager",
+      systemInstructions:
+        "Check Cairo and Riyadh warehouse balances and alert operations whenever available units hit threshold.",
+      objectives: ["Zero unexpected stockouts", "Immediate escalation on delayed deliveries"],
+      communicationStyle: "Concise",
+      preferredLanguage: "en",
+      enabledModules: ["inventory", "tasks"],
+      allowedToolIds: ["ops_create_restock_adjustment", "tasks_assign_overdue_escalation"],
+      requireHumanApprovalForLevel3: true,
+      dailyActionLimit: 15,
+      active: true,
+    },
+  ];
+
+  const aiExecutionHistory: AIExecutionRecord[] = [
+    {
+      id: "aiex_1",
+      agentId: "ag_biz_mgr",
+      providerId: "gemini",
+      model: "gemini-2.5-flash",
+      prompt: "Summarize today's urgent receivables and inventory alerts",
+      toolId: "finance_prepare_invoice_reminders",
+      status: "approved_executed",
+      resultSummary: "Prepared draft payment reminder for INV-2026-002 ($23,200 open).",
+      timestamp: "2026-11-23T08:45:00Z",
+    },
+  ];
+
+  const integrations: IntegrationItem[] = [
+    {
+      id: "int_meta_wa",
+      name: "WhatsApp Business Cloud API",
+      category: "Messaging",
+      descriptionEn: "Official Meta Cloud API messaging, approved templates, and webhook status events.",
+      descriptionAr: "مراسلات واتساب الرسمية عبر Meta Cloud API والقوالب المعتمدة.",
+      capabilities: ["24h Customer Window", "Approved Templates", "Delivery Receipts"],
+      connectionState: "demo_connected",
+      requiredPermissions: ["whatsapp_business_messaging", "whatsapp_business_management"],
+      connectedAccountLabel: "+20 100 555 0199 (Demo Sandbox)",
+      lastSyncAt: "2026-11-23T09:12:00Z",
+      docsUrl: "https://developers.facebook.com/docs/whatsapp/cloud-api",
+    },
+    {
+      id: "int_meta_ig",
+      name: "Instagram Professional Messaging",
+      category: "Messaging",
+      descriptionEn: "DM inbox triage & content publishing for eligible Instagram Business accounts.",
+      descriptionAr: "إدارة رسائل إنستغرام ونشر المحتوى لحسابات الأعمال الاحترافية.",
+      capabilities: ["Professional DM Inbox", "Media Publishing", "Lead Capture"],
+      connectionState: "demo_connected",
+      requiredPermissions: ["instagram_manage_messages", "instagram_content_publish"],
+      connectedAccountLabel: "@raqimo.commerce (Demo)",
+      lastSyncAt: "2026-11-23T09:05:00Z",
+      docsUrl: "https://developers.facebook.com/docs/instagram-platform",
+    },
+    {
+      id: "int_meta_fb",
+      name: "Facebook Messenger Page",
+      category: "Messaging",
+      descriptionEn: "Connect Facebook Business Pages for customer support & page publishing.",
+      descriptionAr: "ربط صفحات فيسبوك للأعمال للرد على العملاء وجدولة المنشورات.",
+      capabilities: ["Page Inbox", "Page Feed Posts", "Webhooks"],
+      connectionState: "demo_connected",
+      requiredPermissions: ["pages_messaging", "pages_manage_posts"],
+      connectedAccountLabel: "Raqimo Studio MENA",
+      lastSyncAt: "2026-11-23T08:50:00Z",
+      docsUrl: "https://developers.facebook.com/docs/messenger-platform",
+    },
+    {
+      id: "int_gemini",
+      name: "Google Gemini API",
+      category: "AI",
+      descriptionEn: "Function-calling reasoning engine for Raqimo Intelligence Business Agents.",
+      descriptionAr: "محرك الذكاء الاصطناعي وتنفيذ الأدوات لوكلاء رقيمو.",
+      capabilities: ["Tool Calling", "Bilingual Analysis", "Executive Briefs"],
+      connectionState: "demo_connected",
+      requiredPermissions: ["Server-side GEMINI_API_KEY"],
+      connectedAccountLabel: "gemini-2.5-flash (Demo Mode)",
+      lastSyncAt: "2026-11-23T09:10:00Z",
+      docsUrl: "https://ai.google.dev/gemini-api/docs",
+    },
+    {
+      id: "int_openai",
+      name: "OpenAI Function Calling",
+      category: "AI",
+      descriptionEn: "Connect GPT-4.1 models via server-side encrypted workspace secrets.",
+      descriptionAr: "ربط نماذج OpenAI عبر مفاتيح مشفرة على الخادم.",
+      capabilities: ["Structured Outputs", "Tool Use"],
+      connectionState: "demo_connected",
+      requiredPermissions: ["Server-side OPENAI_API_KEY"],
+      connectedAccountLabel: "gpt-4.1-mini (Demo Mode)",
+      lastSyncAt: "2026-11-22T17:40:00Z",
+      docsUrl: "https://developers.openai.com/api/docs/guides/function-calling",
+    },
+    {
+      id: "int_anthropic",
+      name: "Anthropic Claude Tools",
+      category: "AI",
+      descriptionEn: "Connect Claude Sonnet / Haiku for deep financial & operational reasoning.",
+      descriptionAr: "ربط نماذج Claude للتحليل المالي والتشغيلي.",
+      capabilities: ["Tool Use", "Long Context"],
+      connectionState: "real_connection_required",
+      requiredPermissions: ["Server-side ANTHROPIC_API_KEY"],
+      docsUrl: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+    },
+    {
+      id: "int_odoo",
+      name: "Odoo ERP Connector",
+      category: "ERP & Commerce",
+      descriptionEn: "Bi-directional sync adapter for Odoo Inventory, Accounting, and Sales Orders.",
+      descriptionAr: "مزامنة ثنائية الاتجاه مع نظام أودو للمخزون والمحاسبة.",
+      capabilities: ["SKU Sync", "Journal Entries", "Order Mirror"],
+      connectionState: "not_configured",
+      requiredPermissions: ["Odoo JSON-RPC / XML-RPC Server Secret"],
+      docsUrl: "https://www.odoo.com/documentation",
+    },
+    {
+      id: "int_maps",
+      name: "Google Maps & Fleet Routing",
+      category: "Maps & Storage",
+      descriptionEn: "Live geocoding, geofencing verification, and courier route ETAs.",
+      descriptionAr: "تحديد المواقع الجغرافية وحساب مسارات التوصيل.",
+      capabilities: ["Geocoding", "Route Matrix", "Live Courier Pin"],
+      connectionState: "not_configured",
+      requiredPermissions: ["GOOGLE_MAPS_API_KEY"],
+      docsUrl: "https://developers.google.com/maps",
+    },
+  ];
+
+  const restConfigs: RestApiConfig[] = [
+    {
+      id: "rest_1",
+      name: "Raqimo Backend Reports Sync",
+      baseUrl: "https://api.raqimo.demo/v1",
+      method: "GET",
+      endpointPath: "/reports/summary?period=quarter",
+      authMethod: "Bearer Token (Server Secret Ref)",
+      secretRefName: "RAQIMO_BACKEND_TOKEN",
+      lastTestStatus: 200,
+      lastResponsePreview: '{"status":"ok","currency":"USD","invoiced":35200,"collected":12000}',
+    },
+    {
+      id: "rest_2",
+      name: "Paymob Egypt Checkout Status",
+      baseUrl: "https://accept.paymob.com/api",
+      method: "POST",
+      endpointPath: "/ecommerce/orders",
+      authMethod: "API Key Header (Masked)",
+      secretRefName: "PAYMOB_SERVER_SECRET",
+    },
+  ];
+
+  const webhooks: WebhookConfig[] = [
+    {
+      id: "whk_1",
+      name: "Meta WhatsApp & IG Events",
+      endpointUrl: "https://api.raqimo.demo/webhooks/meta",
+      events: ["messages.inbound", "message.delivered", "message.read"],
+      signingSecretConfigured: true,
+      active: true,
+      deliveries: [
+        {
+          id: "whd_1",
+          event: "messages.inbound",
+          status: "success",
+          statusCode: 200,
+          timestamp: "2026-11-23T09:15:02Z",
+          payloadPreview: '{"channel":"whatsapp","from":"+201004428810","messageId":"wamid_demo_002"}',
+        },
+        {
+          id: "whd_2",
+          event: "order.dispatched",
+          status: "failed",
+          statusCode: 502,
+          timestamp: "2026-11-23T08:12:00Z",
+          payloadPreview: '{"order":"ORD-2026-1002","tracking":"TRK-9043"}',
+        },
+      ],
+    },
+  ];
+
+  const syncRules: SyncRule[] = [
+    {
+      id: "sr_1",
+      sourceSystem: "Raqimo CRM Deals (Won)",
+      destinationSystem: "Finance Invoices & Projects",
+      entity: "Deal → Invoice / Project",
+      direction: "one_way",
+      frequency: "Realtime Webhook",
+      conflictResolution: "Source Wins",
+      fieldMappingCount: 8,
+      enabled: true,
+      lastRunAt: "2026-11-22T16:00:00Z",
+    },
+    {
+      id: "sr_2",
+      sourceSystem: "Confirmed Orders",
+      destinationSystem: "Cairo & Riyadh Warehouses",
+      entity: "Inventory Reservations",
+      direction: "bidirectional",
+      frequency: "Realtime Webhook",
+      conflictResolution: "Manual Review",
+      fieldMappingCount: 6,
+      enabled: true,
+      lastRunAt: "2026-11-23T08:30:00Z",
+    },
+    {
+      id: "sr_3",
+      sourceSystem: "Raqimo Products",
+      destinationSystem: "Odoo ERP Catalog",
+      entity: "SKU & Cost Price",
+      direction: "bidirectional",
+      frequency: "Every 15 mins",
+      conflictResolution: "Destination Wins",
+      fieldMappingCount: 11,
+      enabled: false,
+    },
+  ];
+
+  const notifications: WorkspaceNotification[] = [
+    {
+      id: "ntf_1",
+      titleEn: "WhatsApp inquiry on overdue INV-2026-002",
+      titleAr: "استفسار واتساب حول الفاتورة المستحقة INV-2026-002",
+      descriptionEn: "Youssef El-Sayed (NileCraft) asked for payment breakdown ($23,200).",
+      descriptionAr: "يوسف السيد (NileCraft) طلب تفاصيل سداد الفاتورة ($23,200).",
+      category: "social",
+      unread: true,
+      createdAt: "2026-11-23T09:15:00Z",
+      targetSection: "social-inbox",
+      entityType: "conversation",
+      entityId: "conv_1",
+    },
+    {
+      id: "ntf_2",
+      titleEn: "Low stock alert: NFC Cards & LTE Routers",
+      titleAr: "تنبيه انخفاض مخزون: بطاقات NFC والراوتر",
+      descriptionEn: "2 physical SKUs dropped below reorder threshold in Cairo Main Hub.",
+      descriptionAr: "منتجان في مستودع القاهرة وصلا إلى حد إعادة الطلب.",
+      category: "ops",
+      unread: true,
+      createdAt: "2026-11-23T08:40:00Z",
+      targetSection: "ops-inventory",
+    },
+    {
+      id: "ntf_3",
+      titleEn: "Leave request awaiting approval (Lina El-Masry)",
+      titleAr: "طلب إجازة بانتظار الاعتماد (لينا المصري)",
+      descriptionEn: "3 days Annual Leave starting Nov 29, 2026.",
+      descriptionAr: "إجازة سنوية لمدة 3 أيام تبدأ في 29 نوفمبر 2026.",
+      category: "hr",
+      unread: true,
+      createdAt: "2026-11-21T11:00:00Z",
+      targetSection: "hr-leave",
+    },
+    {
+      id: "ntf_4",
+      titleEn: "Delayed Delivery: TRK-9043 (Atlas Pilot Kit)",
+      titleAr: "تأخر توصيل الشحنة TRK-9043",
+      descriptionEn: "Traffic delay reported (+45 min) on Ring Road route.",
+      descriptionAr: "تأخير مروري (+45 دقيقة) على مسار الطريق الدائري.",
+      category: "ops",
+      unread: false,
+      createdAt: "2026-11-23T09:05:00Z",
+      targetSection: "ops-deliveries",
+    },
+  ];
+
+  const auditEvents: AuditEvent[] = [
+    {
+      id: "aud_1",
+      actorName: "Raqimo Executive Manager",
+      actorType: "ai_agent",
+      module: "Finance & Social",
+      action: "Prepared Invoice Reminder Proposal",
+      targetLabel: "INV-2026-002 (NileCraft)",
+      status: "pending_approval",
+      timestamp: "2026-11-23T09:16:00Z",
+      details: "Level 3 action waiting for owner confirmation before sending WhatsApp message.",
+    },
+    {
+      id: "aud_2",
+      actorName: "Hassan Abdelrahman",
+      actorType: "human",
+      module: "Inventory",
+      action: "Reserved Stock for Order",
+      targetLabel: "ORD-2026-1001 (4x POS X2)",
+      status: "success",
+      timestamp: "2026-11-20T14:20:00Z",
+    },
+  ];
+
   return {
-    version: 1,
+    version: 2,
+    businessProfile,
     team,
     companies,
     contacts,
@@ -1027,13 +2576,41 @@ export function createInitialWorkspaceData(): WorkspaceSnapshot {
       { id: "sf_hot", name: "Qualified Leads", status: "Qualified", source: "All" },
       { id: "sf_ref", name: "Referral Pipeline", status: "All", source: "Referral" },
     ],
+    socialAccounts,
+    whatsappTemplates,
+    conversations,
+    messages,
+    reminderRules,
+    socialCampaigns,
+    socialPosts,
+    roles,
+    employees,
+    geofenceConfig,
+    attendanceRecords,
+    shiftTemplates,
+    shiftAssignments,
+    leaveRequests,
+    catalog,
+    warehouses,
+    inventory,
+    stockMovements,
+    orders,
+    deliveries,
+    aiProviders,
+    aiAgents,
+    aiExecutionHistory,
+    integrations,
+    restConfigs,
+    webhooks,
+    syncRules,
+    notifications,
+    auditEvents,
   };
 }
 
 export function generateContextualAIInsights(data: WorkspaceSnapshot, todayISO: string): AIInsightItem[] {
   const insights: AIInsightItem[] = [];
 
-  // Overdue follow-up check
   const overdueFollowUp = data.activities.find(
     (a) => a.type === "Follow-up" && a.status !== "completed" && (a.dueAt || a.occurredAt) < todayISO
   );
@@ -1052,26 +2629,22 @@ export function generateContextualAIInsights(data: WorkspaceSnapshot, todayISO: 
     });
   }
 
-  // New lead without contact
-  const untouchedLead = data.leads.find((l) => !l.archived && l.status === "New" && !l.lastContactDate);
-  if (untouchedLead) {
+  const unreadSocial = data.conversations.filter((c) => c.unreadCount > 0);
+  if (unreadSocial.length > 0) {
     insights.push({
-      id: "ai_untouched_lead",
-      module: "crm",
+      id: "ai_social_unread",
+      module: "social",
       severity: "opportunity",
-      titleEn: `Promising lead awaiting first contact: ${untouchedLead.name}`,
-      titleAr: `عميل محتمل واعد بانتظار أول تواصل: ${untouchedLead.name}`,
-      descriptionEn: `${untouchedLead.companyName} (${untouchedLead.source}) has an estimated value of $${untouchedLead.estimatedValue.toLocaleString()} and score ${untouchedLead.score}/100.`,
-      descriptionAr: `شركة ${untouchedLead.companyName} بقيمة تقديرية $${untouchedLead.estimatedValue.toLocaleString()} وتقييم ${untouchedLead.score}/100.`,
-      suggestedActionEn: "Open Leads",
-      suggestedActionAr: "فتح العملاء المحتملين",
-      entityType: "lead",
-      entityId: untouchedLead.id,
-      targetSection: "crm-leads",
+      titleEn: `${unreadSocial.length} unread customer conversations need reply`,
+      titleAr: `${unreadSocial.length} محادثات عملاء غير مقروءة تنتظر الرد`,
+      descriptionEn: `Includes WhatsApp inquiry from ${unreadSocial[0].customerName} and Instagram bundle request.`,
+      descriptionAr: `تشمل استفسار واتساب من ${unreadSocial[0].customerName} وطلب عرض عبر إنستغرام.`,
+      suggestedActionEn: "Open Social Inbox",
+      suggestedActionAr: "فتح صندوق الرسائل",
+      targetSection: "social-inbox",
     });
   }
 
-  // Blocked task
   const blockedTask = data.tasks.find((t) => t.status === "Blocked" || (t.dependencyIds?.length ?? 0) > 0);
   if (blockedTask) {
     insights.push({
@@ -1088,20 +2661,35 @@ export function generateContextualAIInsights(data: WorkspaceSnapshot, todayISO: 
     });
   }
 
-  // Unpaid invoice cross-module insight
+  const delayedDelivery = data.deliveries.find((d) => d.status === "Delayed");
+  if (delayedDelivery) {
+    insights.push({
+      id: "ai_delayed_del",
+      module: "ops",
+      severity: "warning",
+      titleEn: `Delivery ${delayedDelivery.trackingCode} delayed (${delayedDelivery.etaLabel})`,
+      titleAr: `تأخر الشحنة ${delayedDelivery.trackingCode}`,
+      descriptionEn: "Send customer ETA update or reassign courier route from Delivery Tracking.",
+      descriptionAr: "يمكنك تحديث العميل بالموعد المتوقع أو متابعة المسار من لوحة التوصيلات.",
+      suggestedActionEn: "Track Deliveries",
+      suggestedActionAr: "تتبع التوصيلات",
+      targetSection: "ops-deliveries",
+    });
+  }
+
   const unpaidInv = data.invoices.find((inv) => inv.amount > inv.paidAmount);
   if (unpaidInv) {
     insights.push({
       id: "ai_unpaid_inv",
       module: "cross",
       severity: "info",
-      titleEn: `Outstanding invoice linked to NileCraft ($${(unpaidInv.amount - unpaidInv.paidAmount).toLocaleString()})`,
-      titleAr: `فاتورة مستحقة مرتبطة بشركة NileCraft ($${(unpaidInv.amount - unpaidInv.paidAmount).toLocaleString()})`,
-      descriptionEn: "NileCraft Commerce has an active project and an open Q1 retainer deal alongside an open invoice.",
-      descriptionAr: "شركة NileCraft لديها مشروع نشط وصفقة تجديد بالإضافة إلى فاتورة لم تُسدد بعد.",
-      suggestedActionEn: "View Contacts & Invoices",
-      suggestedActionAr: "عرض جهات الاتصال والفواتير",
-      targetSection: "crm-contacts",
+      titleEn: `Open invoice ${unpaidInv.number} ($${(unpaidInv.amount - unpaidInv.paidAmount).toLocaleString()})`,
+      titleAr: `فاتورة مستحقة ${unpaidInv.number} ($${(unpaidInv.amount - unpaidInv.paidAmount).toLocaleString()})`,
+      descriptionEn: "Linked to active NileCraft project and WhatsApp conversation — ready for approved reminder.",
+      descriptionAr: "مرتبطة بمشروع NileCraft ومحادثة واتساب مفتوحة وجاهزة لإرسال تذكير معتمد.",
+      suggestedActionEn: "View Invoices",
+      suggestedActionAr: "عرض الفواتير",
+      targetSection: "invoices",
     });
   }
 
